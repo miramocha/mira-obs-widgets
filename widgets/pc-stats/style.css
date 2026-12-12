@@ -9,6 +9,9 @@
   --warm: var(--yellow-4);
   --hot: var(--red-5);
   --track: color-mix(in oklab, var(--gray-0) 12%, transparent);
+  --sheen: rgb(255 255 255 / 0.22);
+  /* Springy overshoot for rolling digits; cubic-bezier works in older OBS builds too. */
+  --ease-roll: cubic-bezier(0.3, 1.35, 0.6, 1);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -18,8 +21,8 @@ html, body { background: transparent; }
 body {
   font-family: var(--font-system-ui);
   color: var(--text);
-  /* Room for bob, stretch and glow so OBS doesn't crop them. */
-  padding: var(--size-5);
+  /* Room for bob, stretch, glow and flames so OBS doesn't crop them. */
+  padding: var(--size-8) var(--size-5) var(--size-5);
 }
 
 body.preview {
@@ -34,8 +37,12 @@ body.preview {
 }
 body.column #cards { flex-direction: column; }
 
+/* ---------- card ---------- */
+
 .card {
   --accent: var(--ok);
+  position: relative;
+  isolation: isolate;
   width: 15rem;
   flex: none; /* keep the size even when the OBS source is too narrow */
   padding: var(--size-3) var(--size-4);
@@ -55,12 +62,13 @@ body.column #cards { flex-direction: column; }
   border-color: color-mix(in oklab, var(--hot) 55%, transparent);
   animation: hot-glow 1.6s var(--ease-in-out-2) infinite;
 }
-body.motion-off .card { animation: none; }
+.card[hidden] { display: none; }
 
 @keyframes hot-glow {
   50% { box-shadow: var(--shadow-3), 0 0 var(--size-4) var(--size-1) color-mix(in oklab, var(--hot) 45%, transparent); }
 }
-.card[hidden] { display: none; }
+
+.content { position: relative; }
 
 header {
   display: flex;
@@ -83,19 +91,55 @@ header {
   text-overflow: ellipsis;
 }
 
+/* ---------- number: rolling digit reels ---------- */
+
 .temp {
   margin-block: var(--size-1);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  line-height: var(--font-lineheight-00);
+  line-height: 1;
 }
 .value {
-  display: inline-block; /* transforms need a box */
+  display: inline-flex; /* transforms need a box */
   transform-origin: 50% 100%;
   font-size: var(--font-size-7);
   font-weight: var(--font-weight-7);
 }
-.unit  { font-size: var(--font-size-3); color: var(--muted); margin-inline-start: var(--size-1); }
+.digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;      /* fallback */
+  overflow-x: visible;   /* let the glitch colors spill sideways */
+  overflow-y: clip;
+}
+.reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.38s var(--ease-roll);
+}
+.reel > span { height: 1em; }
+.unit { font-size: var(--font-size-3); color: var(--muted); margin-inline-start: var(--size-1); }
+
+/* ---------- sparkline: last 60 seconds ---------- */
+
+.spark {
+  display: block;
+  width: 100%;
+  height: var(--size-5);
+  margin-bottom: var(--size-1);
+  color: var(--accent);
+  overflow: visible;
+  filter: drop-shadow(0 0 0.2rem var(--accent));
+  transition: color 0.4s var(--ease-3);
+}
+.spark .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
 
 .bar {
   height: var(--size-1);
@@ -108,6 +152,7 @@ header {
   width: 0;
   border-radius: inherit;
   background: var(--accent);
+  box-shadow: 0 0 0.5rem var(--accent);
   /* Width is driven by a spring in app.js; only the color eases here. */
   transition: background 0.4s var(--ease-3);
 }
@@ -121,6 +166,96 @@ footer {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+
+/* ---------- glow ring: spins faster and brighter with load (--angle, --glow from app.js) ---------- */
+
+.ring-wrap {
+  position: absolute;
+  inset: calc(var(--border-size-1) * -1);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glow, 0.5);
+  /* Glow is on the wrapper so the ring's mask doesn't cut it off. */
+  filter: drop-shadow(0 0 0.3rem var(--accent)) drop-shadow(0 0 0.8rem var(--accent));
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.125rem;
+  background: conic-gradient(from var(--angle, 0deg),
+    transparent 0deg 200deg,
+    var(--accent) 290deg,
+    white 330deg,
+    var(--accent) 345deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ---------- glass sheen: a light sweep every few seconds ---------- */
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sheen::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, var(--sheen) 45%, color-mix(in oklab, var(--sheen), white 30%) 50%, var(--sheen) 55%, transparent);
+  transform: skewX(-18deg);
+  animation: sheen 7s var(--ease-in-out-3) infinite;
+  animation-delay: var(--sheen-delay, 0s);
+}
+@keyframes sheen {
+  0% { left: -60%; }
+  22%, 100% { left: 130%; }
+}
+
+/* ---------- frost: under 45 °C (--cold from app.js, 0..1) ---------- */
+
+.frost {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--cold, 0);
+  transition: opacity 1.2s var(--ease-3);
+  background:
+    radial-gradient(110% 70% at 0% 0%, rgb(225 242 255 / 0.55), transparent 45%),
+    radial-gradient(110% 70% at 100% 100%, rgb(205 232 255 / 0.45), transparent 45%),
+    radial-gradient(60% 40% at 100% 0%, rgb(215 238 255 / 0.25), transparent 60%),
+    radial-gradient(60% 40% at 0% 100%, rgb(215 238 255 / 0.2), transparent 60%);
+  box-shadow: inset 0 0 1rem rgb(190 225 255 / 0.6), inset 0 0 0.15rem rgb(235 248 255 / 0.9);
+}
+
+/* ---------- meltdown: critical temperature ---------- */
+
+.card.crit { filter: url(#heat); }
+.card.crit .digit { animation: glitch 0.24s steps(1) infinite; }
+.card.crit .digit:nth-child(2) { animation-delay: -0.12s; }
+@keyframes glitch {
+  0%   { text-shadow: -0.05em 0 rgb(255 0 90 / 0.85), 0.05em 0 rgb(0 225 255 / 0.85); transform: none; }
+  25%  { text-shadow: 0.07em 0.02em rgb(255 0 90 / 0.85), -0.06em -0.02em rgb(0 225 255 / 0.85); transform: translateX(0.03em); }
+  50%  { text-shadow: -0.03em 0 rgb(255 0 90 / 0.85), 0.03em 0 rgb(0 225 255 / 0.85); transform: skewX(-6deg); }
+  75%  { text-shadow: 0.09em -0.02em rgb(255 0 90 / 0.85), -0.04em 0.02em rgb(0 225 255 / 0.85); transform: translateX(-0.04em); }
+}
+
+/* ---------- motion off: keep everything still ---------- */
+
+body.motion-off .card,
+body.motion-off .sheen::before,
+body.motion-off .card.crit .digit { animation: none; }
+body.motion-off .card.crit { filter: none; }
+body.motion-off .reel { transition: none; }
 
 /* ---------- pastel (default; ?theme=dark turns it off): solid pastel gradients, dark text ---------- */
 
@@ -136,6 +271,7 @@ body.pastel {
   --ok: var(--teal-7);
   --warm: var(--orange-7);
   --hot: var(--red-7);
+  --sheen: rgb(255 255 255 / 0.45);
 }
 body.pastel .card {
   --g1: var(--teal-1);
@@ -147,7 +283,7 @@ body.pastel .card {
 body.pastel .card[data-level="warm"] { --g1: var(--yellow-1); --g2: var(--orange-2); }
 body.pastel .card[data-level="hot"]  { --g1: var(--pink-2);   --g2: var(--red-2); }
 
-/* ---------- ?theme=ember: dark cards with a warm tint; embers.js adds sparks ---------- */
+/* ---------- ?theme=ember: dark cards with a warm tint ---------- */
 
 body.ember {
   --card-bg: color-mix(in oklab, color-mix(in oklab, var(--gray-12) 88%, var(--orange-11)) 88%, transparent);
@@ -156,8 +292,9 @@ body.ember {
   --hot: var(--orange-6);
 }
 
-/* Spark layer over the cards; additive light, never blocks clicks. */
-.embers {
+/* ---------- particle layer (fx.js): over the cards, never blocks clicks ---------- */
+
+.fx {
   position: fixed;
   inset: 0;
   width: 100%;

@@ -9,12 +9,12 @@
 <body>
 <!--
   Query options:
-    ?show=gpu,cpu     which cards, in order (default: gpu,cpu; CPU hides when LibreHardwareMonitor is off)
+    ?show=gpu,cpu     which cards, in order (default: gpu,cpu; CPU hides when no CPU source is running)
     ?layout=column    stack cards vertically (default: row)
     ?scale=1.5        size multiplier, 0.5 to 4 (default 1); scale the OBS source size to match
     ?unit=f           Fahrenheit
     ?theme=dark       dark glass cards (default: solid pastel gradients)
-    ?theme=ember      dark cards with rising ember sparks when warm or hot
+    ?theme=ember      dark cards with a warm ember tint
     ?motion=off|big   animation strength (default: subtle)
     ?demo=1           fake readings that sweep through every level
     ?preview=1        dark checkered backdrop for checking the look outside OBS
@@ -23,18 +23,43 @@
 
 <template id="card">
   <section class="card" data-level="ok">
-    <header>
-      <span class="label"></span>
-      <span class="name"></span>
-    </header>
-    <div class="temp"><span class="value">--</span><span class="unit"></span></div>
-    <div class="bar"><div class="fill"></div></div>
-    <footer>
-      <span class="load"></span>
-      <span class="extra"></span>
-    </footer>
+    <div class="frost"></div>
+    <div class="content">
+      <header>
+        <span class="label"></span>
+        <span class="name"></span>
+      </header>
+      <div class="temp"><span class="value"></span><span class="unit"></span></div>
+      <svg class="spark" viewBox="0 0 59 20" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.45"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="area"/>
+        <path class="line"/>
+      </svg>
+      <div class="bar"><div class="fill"></div></div>
+      <footer>
+        <span class="load"></span>
+        <span class="extra"></span>
+      </footer>
+    </div>
+    <div class="sheen"></div>
+    <div class="ring-wrap"><div class="ring"></div></div>
   </section>
 </template>
+
+<!-- Heat haze: animated noise that wobbles whatever uses filter: url(#heat). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="heat" x="-10%" y="-30%" width="120%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="2" seed="4">
+      <animate attributeName="baseFrequency" dur="1.6s" values="0.02 0.08;0.024 0.11;0.02 0.08" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <script type="module" src="app.js"></script>
 </body>
