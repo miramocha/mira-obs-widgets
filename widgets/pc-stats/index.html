@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PC stats</title>
+<link rel="stylesheet" href="/open-props/open-props.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  Query options:
+    ?show=gpu,cpu     which cards, in order (default: gpu,cpu; CPU hides when LibreHardwareMonitor is off)
+    ?layout=column    stack cards vertically (default: row)
+    ?unit=f           Fahrenheit
+    ?preview=1        dark checkered backdrop for checking the look outside OBS
+-->
+<main id="cards"></main>
+
+<template id="card">
+  <section class="card" data-level="ok">
+    <header>
+      <span class="label"></span>
+      <span class="name"></span>
+    </header>
+    <div class="temp"><span class="value">--</span><span class="unit"></span></div>
+    <div class="bar"><div class="fill"></div></div>
+    <footer>
+      <span class="load"></span>
+      <span class="extra"></span>
+    </footer>
+  </section>
+</template>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

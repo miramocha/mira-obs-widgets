@@ -1,0 +1,16 @@
+{
+  "name": "obs-widgets",
+  "version": "1.0.0",
+  "description": "Local OBS browser-source widgets",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "open-props": "^1.7.23"
+  },
+  "type": "module"
+}
