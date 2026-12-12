@@ -48,6 +48,8 @@ class Spring {
 const tpl = document.getElementById("card");
 const root = document.getElementById("cards");
 const cards = {};
+// Dreamy star stickers sit in a layer above the particle canvas (fx.js appends it to body first).
+const stickers = theme === "dreamy" ? document.body.appendChild(Object.assign(document.createElement("div"), { className: "stickers" })) : null;
 
 for (const key of show) {
   if (!(key in LEVELS)) continue;
@@ -61,8 +63,17 @@ for (const key of show) {
   el.style.setProperty("--sheen-delay", `${-Math.random() * 7}s`);
   el.hidden = true;
   root.append(el);
+  const star = el.querySelector(".star");
+  let host = null;
+  if (stickers) {
+    host = document.createElement("div");
+    host.className = "star-host";
+    host.hidden = true;
+    host.append(star);
+    stickers.append(host);
+  } else star.remove();
   cards[key] = {
-    key, el,
+    key, el, host,
     content: el.querySelector(".content"),
     value: el.querySelector(".value"),
     fill: el.querySelector(".fill"),
@@ -82,6 +93,22 @@ for (const key of show) {
     seed: Math.random() * 10,    // tilt phase
     angle: Math.random() * 360,  // glow ring angle
   };
+}
+
+// Dreamy star: blink every 2.5-6 s, sometimes twice. CSS shows the closed eyes while .blink is on.
+if (theme === "dreamy" && AMP > 0) {
+  for (const c of Object.values(cards)) {
+    const blink = () => {
+      c.host.classList.add("blink");
+      setTimeout(() => c.host.classList.remove("blink"), 130);
+      if (Math.random() < 0.25) setTimeout(() => {
+        c.host.classList.add("blink");
+        setTimeout(() => c.host.classList.remove("blink"), 110);
+      }, 260);
+      setTimeout(blink, 2500 + Math.random() * 3500);
+    };
+    setTimeout(blink, 1000 + Math.random() * 3000);
+  }
 }
 
 const shortName = (n = "") =>
@@ -126,11 +153,20 @@ function drawSpark(c) {
 
 // ---------- data -> card ----------
 
+// Keep a star host on top of its card's untransformed box; the frame loop copies the transform.
+function syncHost(c) {
+  const h = c.host.style, el = c.el;
+  h.left = `${el.offsetLeft}px`;
+  h.top = `${el.offsetTop}px`;
+  h.width = `${el.offsetWidth}px`;
+  h.height = `${el.offsetHeight}px`;
+}
+
 function render(key, s) {
   const c = cards[key];
   if (!c) return;
   const el = c.el;
-  if (!s || s.temp == null) { el.hidden = true; c.temp = null; c.level = null; return; }
+  if (!s || s.temp == null) { el.hidden = true; if (c.host) c.host.hidden = true; c.temp = null; c.level = null; return; }
   el.hidden = false;
 
   const [warm, hot, crit] = LEVELS[key];
@@ -152,6 +188,14 @@ function render(key, s) {
   c.load = clamp((s.load ?? 0) / 100, 0, 1);
   el.dataset.level = level;
   el.classList.toggle("crit", isCrit);
+  el.classList.toggle("cold", s.temp < COLD);
+  if (c.host) {
+    c.host.hidden = false;
+    c.host.dataset.level = level;
+    c.host.classList.toggle("crit", isCrit);
+    c.host.classList.toggle("cold", s.temp < COLD);
+    syncHost(c);
+  }
   el.style.setProperty("--cold", clamp((COLD - s.temp) / 15 + 0.25, 0, 1) * (s.temp < COLD ? 1 : 0));
 
   const shown = fahrenheit ? s.temp * 9 / 5 + 32 : s.temp;
@@ -223,6 +267,7 @@ function frame(now) {
     c.el.style.transform =
       `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(${(700 * SCALE).toFixed(0)}px) ` +
       `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    if (c.host) { syncHost(c); c.host.style.transform = c.el.style.transform; }
     c.content.style.transform = `translate(${(ry * 0.35 * SCALE).toFixed(2)}px, ${(-rx * 0.35 * SCALE).toFixed(2)}px)`;
     c.value.style.transform = `scale(${(1 + squish * 0.5).toFixed(4)}, ${(1 - squish).toFixed(4)})`;
     c.fill.style.width = `${bar.toFixed(2)}%`;

@@ -332,16 +332,29 @@ body.dreamy .card[data-level="hot"]  { border-color: color-mix(in oklab, var(--h
 body.dreamy .label { letter-spacing: var(--font-letterspacing-2); }
 body.dreamy .temp { font-family: var(--font-rounded-sans); }
 /* Puffy star sticker on the top-right corner, like the wall stars: fat body, rounded points,
-   sharp valleys, one solid yellow, with a cute face (eyes, blush, open mouth). Shape from the star tuner: points 5, inner 0.65, tip 0.42,
-   bulge 0.97, valley 0. */
-body.dreamy .card::after {
-  content: "";
+   sharp valleys (star tuner: points 5, inner 0.65, tip 0.42, bulge 0.97, valley 0).
+   Inline SVG in the card template, so the face can change with the state:
+     ok/warm  big white eyes, open mouth, random blinks (app.js adds .blink)
+     cold     (˘ω˘) asleep, a "z" floats up
+     hot      (；´Д`) worried, sweat drop
+     critical (×﹏×) knocked out, flushed, shaking */
+/* Stars live in their own layer above the particle canvas; app.js copies each card's box and transform onto its .star-host. */
+.stickers { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+.star-host { position: absolute; transform-origin: 50% 100%; will-change: transform; }
+.star-host[hidden] { display: none; }
+.star { display: none; }
+body.dreamy .star {
+  display: block;
   position: absolute;
   top: -1.95rem;
   right: -1.5rem;
   width: 4.5rem;
   height: 4.5rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='11.61 8.61 76.78 76.78'%3E%3Cpath d='M42.94 14.76Q50 7.32 57.06 14.76L66.81 26.86L81.33 32.4Q90.59 36.81 85.7 45.83L77.2 58.84L76.42 74.36Q75.09 84.53 65 82.66L50 78.6L35 82.66Q24.91 84.53 23.58 74.36L22.8 58.84L14.3 45.83Q9.41 36.81 18.67 32.4L33.19 26.86Z' fill='%23ffd66e'/%3E%3Cg transform='translate(0 -5)'%3E%3Cellipse cx='35.5' cy='55' rx='4.4' ry='2.3' fill='%23f2899c' opacity='.85'/%3E%3Cellipse cx='64.5' cy='55' rx='4.4' ry='2.3' fill='%23f2899c' opacity='.85'/%3E%3Ccircle cx='41' cy='47.5' r='3' fill='%23fff' stroke='%232b1d2e' stroke-width='1.7'/%3E%3Ccircle cx='59' cy='47.5' r='3' fill='%23fff' stroke='%232b1d2e' stroke-width='1.7'/%3E%3Cpath d='M45.6 54.2Q50 52 54.4 54.2Q55.4 59.6 50 60.2Q44.6 59.6 45.6 54.2Z' fill='%23f7a0ab' stroke='%232b1d2e' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  top: -1.95rem;
+  right: -1.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: visible;
   filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
@@ -350,7 +363,42 @@ body.dreamy .card::after {
 @keyframes twinkle {
   50% { transform: rotate(-6deg) scale(1.15); filter: drop-shadow(0 0 0.6rem rgb(255 214 110 / 1)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4)); }
 }
-body.motion-off.dreamy .card::after { animation: none; }
+.star .body { fill: #ffd66e; transition: fill 0.6s var(--ease-3); }
+.star-host[data-level="hot"] .star .body { fill: #ffc35e; }
+.star-host.crit .star .body { fill: #ffad5a; }
+.star-host.crit .star { animation: star-shake 0.18s steps(2) infinite; }
+@keyframes star-shake {
+  0%   { transform: translate(-0.06rem, 0.03rem) rotate(10deg); }
+  50%  { transform: translate(0.06rem, -0.03rem) rotate(18deg); }
+}
+
+/* One face at a time. Critical cards are also data-level="hot", so .crit wins. */
+.star .face, .star .zz, .star .sweat { display: none; }
+.star-host:not(.cold):not([data-level="hot"]) .star .f-ok,
+.star-host.cold .star .f-cold,
+.star-host.cold .star .zz,
+.star-host[data-level="hot"]:not(.crit) .star .f-hot,
+.star-host[data-level="hot"]:not(.crit) .star .sweat,
+.star-host.crit .star .f-crit { display: inline; }
+.star .shut { display: none; }
+.star-host.blink .star .f-ok .eyes { display: none; }
+.star-host.blink .star .f-ok .shut { display: inline; }
+
+.star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
+@keyframes zz {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(8px, -14px); opacity: 0; }
+}
+.star .sweat { transform-box: fill-box; animation: sweat 1.4s ease-in infinite; }
+@keyframes sweat {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
+}
+body.motion-off.dreamy .star,
+body.motion-off .star .zz,
+body.motion-off .star .sweat { animation: none; }
 
 /* ---------- particle layer (fx.js): over the cards, never blocks clicks ---------- */
 
