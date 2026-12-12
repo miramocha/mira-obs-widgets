@@ -3,6 +3,8 @@ const show = (params.get("show") || "gpu,cpu").split(",").map((s) => s.trim().to
 const fahrenheit = params.get("unit")?.toLowerCase() === "f";
 if (params.get("layout") === "column") document.body.classList.add("column");
 if (params.get("preview")) document.body.classList.add("preview");
+// Pastel is the default look; ?theme=dark gives the dark glass cards.
+if (params.get("theme") !== "dark") document.body.classList.add("pastel");
 
 // Motion strength: ?motion=off | (default) | big
 const motion = (params.get("motion") || "on").toLowerCase();

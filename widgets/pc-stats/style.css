@@ -8,6 +8,7 @@
   --ok: var(--teal-4);
   --warm: var(--yellow-4);
   --hot: var(--red-5);
+  --track: color-mix(in oklab, var(--gray-0) 12%, transparent);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -98,7 +99,7 @@ header {
 .bar {
   height: var(--size-1);
   border-radius: var(--radius-round);
-  background: color-mix(in oklab, var(--gray-0) 12%, transparent);
+  background: var(--track);
   overflow: hidden;
 }
 .fill {
@@ -119,3 +120,28 @@ footer {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+
+/* ---------- pastel (default; ?theme=dark turns it off): solid pastel gradients, dark text ---------- */
+
+/* Registered so the gradient stops can animate between levels. */
+@property --g1 { syntax: "<color>"; inherits: false; initial-value: white; }
+@property --g2 { syntax: "<color>"; inherits: false; initial-value: white; }
+
+body.pastel {
+  --text: var(--gray-9);
+  --muted: var(--gray-7);
+  --card-stroke: color-mix(in oklab, white 70%, transparent);
+  --track: color-mix(in oklab, var(--gray-9) 12%, transparent);
+  --ok: var(--teal-7);
+  --warm: var(--orange-7);
+  --hot: var(--red-7);
+}
+body.pastel .card {
+  --g1: var(--teal-1);
+  --g2: var(--blue-1);
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  backdrop-filter: none;
+  transition: --g1 0.6s var(--ease-3), --g2 0.6s var(--ease-3), border-color 0.4s var(--ease-3);
+}
+body.pastel .card[data-level="warm"] { --g1: var(--yellow-1); --g2: var(--orange-2); }
+body.pastel .card[data-level="hot"]  { --g1: var(--pink-2);   --g2: var(--red-2); }
