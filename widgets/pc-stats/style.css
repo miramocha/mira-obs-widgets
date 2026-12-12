@@ -292,6 +292,64 @@ body.ember {
   --hot: var(--orange-6);
 }
 
+/* ---------- ?theme=dreamy: kawaii streaming room (white/pink/lavender, pastel stripes, star sticker) ---------- */
+
+body.dreamy {
+  font-family: var(--font-rounded-sans);
+  --text: #6b4a86;
+  --muted: #9a82b3;
+  --ok: #5aa2d8;
+  --warm: #e39a2d;
+  --hot: #e5557f;
+  --card-stroke: rgb(255 255 255 / 0.9);
+  --track: rgb(170 130 210 / 0.2);
+  --sheen: rgb(255 255 255 / 0.6);
+}
+body.dreamy .card {
+  --g1: #fffafd;
+  --g2: #f1e4fb;
+  background:
+    /* Diagonal stripes like the monitor wallpaper: baby blue, pink, butter yellow, lavender. */
+    linear-gradient(118deg,
+      transparent 60%,
+      rgb(186 226 247 / 0.6) 60% 66%,
+      transparent 66% 68%,
+      rgb(255 205 225 / 0.6) 68% 73%,
+      rgb(255 234 165 / 0.7) 73% 76%,
+      rgb(214 198 246 / 0.6) 76% 79%,
+      transparent 79%),
+    linear-gradient(160deg, var(--g1), var(--g2));
+  backdrop-filter: none;
+  border-width: var(--border-size-2);
+  border-radius: var(--radius-4);
+  box-shadow: 0 0.4rem 1.2rem rgb(214 130 200 / 0.35), inset 0 0 0.6rem rgb(255 255 255 / 0.8);
+  transition: --g1 0.6s var(--ease-3), --g2 0.6s var(--ease-3), border-color 0.4s var(--ease-3);
+}
+body.dreamy .card[data-level="warm"] { --g1: #fffaf0; --g2: #ffe4ee; }
+body.dreamy .card[data-level="hot"]  { --g1: #fff0f5; --g2: #ffcfe0; }
+body.dreamy .card[data-level="hot"]  { border-color: color-mix(in oklab, var(--hot) 45%, white); }
+body.dreamy .label { letter-spacing: var(--font-letterspacing-2); }
+body.dreamy .temp { font-family: var(--font-rounded-sans); }
+/* Star sticker on the top-right corner, gently twinkling. */
+body.dreamy .card::after {
+  content: "★";
+  position: absolute;
+  top: -0.7rem;
+  right: -0.5rem;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #ffd66e;
+  -webkit-text-stroke: 0.06rem #fff;
+  text-shadow: 0 0 0.4rem rgb(255 214 110 / 0.8), 0 0.1rem 0.2rem rgb(214 130 200 / 0.4);
+  transform: rotate(14deg);
+  animation: twinkle 2.8s var(--ease-in-out-2) infinite;
+  pointer-events: none;
+}
+@keyframes twinkle {
+  50% { transform: rotate(-6deg) scale(1.15); text-shadow: 0 0 0.8rem rgb(255 214 110 / 1), 0 0.1rem 0.2rem rgb(214 130 200 / 0.4); }
+}
+body.motion-off.dreamy .card::after { animation: none; }
+
 /* ---------- particle layer (fx.js): over the cards, never blocks clicks ---------- */
 
 .fx {

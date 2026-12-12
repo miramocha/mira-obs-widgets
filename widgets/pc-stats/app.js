@@ -8,10 +8,11 @@ if (params.get("preview")) document.body.classList.add("preview");
 const SCALE = Math.min(4, Math.max(0.5, parseFloat(params.get("scale")) || 1));
 document.documentElement.style.fontSize = `${16 * SCALE}px`;
 
-// Themes: pastel (default), dark (glass cards), ember (dark with a warm tint).
+// Themes: pastel (default), dark (glass cards), ember (dark with a warm tint), dreamy (kawaii room).
 const theme = (params.get("theme") || "pastel").toLowerCase();
-if (theme === "pastel" || !["dark", "ember"].includes(theme)) document.body.classList.add("pastel");
+if (theme === "pastel" || !["dark", "ember", "dreamy"].includes(theme)) document.body.classList.add("pastel");
 if (theme === "ember") document.body.classList.add("ember");
+if (theme === "dreamy") document.body.classList.add("dreamy");
 
 // Motion strength: ?motion=off | (default) | big
 const motion = (params.get("motion") || "on").toLowerCase();
