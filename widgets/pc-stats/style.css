@@ -17,7 +17,8 @@ html, body { background: transparent; }
 body {
   font-family: var(--font-system-ui);
   color: var(--text);
-  padding: var(--size-3);
+  /* Room for bob, stretch and glow so OBS doesn't crop them. */
+  padding: var(--size-5);
 }
 
 body.preview {
@@ -42,9 +43,21 @@ body.column #cards { flex-direction: column; }
   box-shadow: var(--shadow-3);
   backdrop-filter: blur(6px);
   transition: border-color 0.4s var(--ease-3);
+  /* Squash and stretch from the bottom edge, like it sits on a floor. */
+  transform-origin: 50% 100%;
+  will-change: transform;
 }
 .card[data-level="warm"] { --accent: var(--warm); }
-.card[data-level="hot"]  { --accent: var(--hot); border-color: color-mix(in oklab, var(--hot) 55%, transparent); }
+.card[data-level="hot"]  {
+  --accent: var(--hot);
+  border-color: color-mix(in oklab, var(--hot) 55%, transparent);
+  animation: hot-glow 1.6s var(--ease-in-out-2) infinite;
+}
+body.motion-off .card { animation: none; }
+
+@keyframes hot-glow {
+  50% { box-shadow: var(--shadow-3), 0 0 var(--size-4) var(--size-1) color-mix(in oklab, var(--hot) 45%, transparent); }
+}
 .card[hidden] { display: none; }
 
 header {
@@ -74,7 +87,12 @@ header {
   font-variant-numeric: tabular-nums;
   line-height: var(--font-lineheight-00);
 }
-.value { font-size: var(--font-size-7); font-weight: var(--font-weight-7); }
+.value {
+  display: inline-block; /* transforms need a box */
+  transform-origin: 50% 100%;
+  font-size: var(--font-size-7);
+  font-weight: var(--font-weight-7);
+}
 .unit  { font-size: var(--font-size-3); color: var(--muted); margin-inline-start: var(--size-1); }
 
 .bar {
@@ -88,7 +106,8 @@ header {
   width: 0;
   border-radius: inherit;
   background: var(--accent);
-  transition: width 0.6s var(--ease-3), background 0.4s var(--ease-3);
+  /* Width is driven by a spring in app.js; only the color eases here. */
+  transition: background 0.4s var(--ease-3);
 }
 
 footer {
