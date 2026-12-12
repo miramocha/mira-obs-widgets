@@ -296,6 +296,7 @@ body.ember {
 
 body.dreamy {
   font-family: var(--font-rounded-sans);
+  padding-top: var(--size-10); /* room for the big star sticker when it hops and twinkles */
   --text: #6b4a86;
   --muted: #9a82b3;
   --ok: #5aa2d8;
@@ -331,16 +332,16 @@ body.dreamy .card[data-level="hot"]  { border-color: color-mix(in oklab, var(--h
 body.dreamy .label { letter-spacing: var(--font-letterspacing-2); }
 body.dreamy .temp { font-family: var(--font-rounded-sans); }
 /* Puffy star sticker on the top-right corner, like the wall stars: fat body, rounded points,
-   sharp valleys, one solid yellow. Shape from the star tuner: points 5, inner 0.65, tip 0.42,
+   sharp valleys, one solid yellow, with a cute face (eyes, blush, open mouth). Shape from the star tuner: points 5, inner 0.65, tip 0.42,
    bulge 0.97, valley 0. */
 body.dreamy .card::after {
   content: "";
   position: absolute;
-  top: -1.3rem;
-  right: -1rem;
-  width: 3rem;
-  height: 3rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='11.61 8.61 76.78 76.78'%3E%3Cpath d='M42.94 14.76Q50 7.32 57.06 14.76L66.81 26.86L81.33 32.4Q90.59 36.81 85.7 45.83L77.2 58.84L76.42 74.36Q75.09 84.53 65 82.66L50 78.6L35 82.66Q24.91 84.53 23.58 74.36L22.8 58.84L14.3 45.83Q9.41 36.81 18.67 32.4L33.19 26.86Z' fill='%23ffd66e'/%3E%3C/svg%3E") center / contain no-repeat;
+  top: -1.95rem;
+  right: -1.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='11.61 8.61 76.78 76.78'%3E%3Cpath d='M42.94 14.76Q50 7.32 57.06 14.76L66.81 26.86L81.33 32.4Q90.59 36.81 85.7 45.83L77.2 58.84L76.42 74.36Q75.09 84.53 65 82.66L50 78.6L35 82.66Q24.91 84.53 23.58 74.36L22.8 58.84L14.3 45.83Q9.41 36.81 18.67 32.4L33.19 26.86Z' fill='%23ffd66e'/%3E%3Cg transform='translate(0 -5)'%3E%3Cellipse cx='35.5' cy='55' rx='4.4' ry='2.3' fill='%23f2899c' opacity='.85'/%3E%3Cellipse cx='64.5' cy='55' rx='4.4' ry='2.3' fill='%23f2899c' opacity='.85'/%3E%3Ccircle cx='41' cy='47.5' r='3' fill='%23fff' stroke='%232b1d2e' stroke-width='1.7'/%3E%3Ccircle cx='59' cy='47.5' r='3' fill='%23fff' stroke='%232b1d2e' stroke-width='1.7'/%3E%3Cpath d='M45.6 54.2Q50 52 54.4 54.2Q55.4 59.6 50 60.2Q44.6 59.6 45.6 54.2Z' fill='%23f7a0ab' stroke='%232b1d2e' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
