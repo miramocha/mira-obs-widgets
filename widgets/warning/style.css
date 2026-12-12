@@ -58,18 +58,20 @@ body.preview { background: repeating-conic-gradient(var(--gray-8) 0 25%, var(--g
 
 /* ---------- rails: scrolling hazard chevrons, opposite directions ---------- */
 
+/* Stripes at 45° with a 1.8vw period repeat every 1.8vw × √2 horizontally. The tile is exactly that wide,
+   so tiles join without seams, and scrolling by one tile loops cleanly. */
 .rail {
-  background: repeating-linear-gradient(-55deg, var(--hue) 0 0.9vw, transparent 0.9vw 1.8vw);
-  background-size: 3.15vw 100%;
-  filter: drop-shadow(0 0 0.4vw var(--hue));
+  --tape: calc(1.8vw * 1.41421);
+  background:
+    repeating-linear-gradient(-45deg, var(--hue) 0 0.9vw, transparent 0.9vw 1.8vw) 0 0 / var(--tape) 100%;
+  filter: drop-shadow(0 0 0.4vw var(--hue)); /* glow follows the stripes, not the box */
   -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  opacity: 0.9;
 }
 .rail.top { animation: rail-left 0.9s linear infinite; }
 .rail.bottom { animation: rail-right 0.9s linear infinite; }
-@keyframes rail-left { to { background-position: -3.15vw 0; } }
-@keyframes rail-right { to { background-position: 3.15vw 0; } }
+@keyframes rail-left { to { background-position: calc(var(--tape) * -1) 0; } }
+@keyframes rail-right { to { background-position: var(--tape) 0; } }
 
 /* ---------- word and signs ---------- */
 
