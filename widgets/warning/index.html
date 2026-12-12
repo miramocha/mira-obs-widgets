@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warning band</title>
+<link rel="stylesheet" href="/open-props/open-props.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  A warning band across the screen. Make the OBS source the full canvas size (e.g. 1920x1080);
+  everything is sized from the viewport width.
+
+  By default it watches the CPU: the band opens when the CPU reaches its critical
+  temperature (widgets/shared/levels.js, same as pc-stats) and closes once it is 2 °C below.
+  Needs the server running; leave the OBS source visible all the time.
+
+  Query options:
+    ?trigger=gpu      watch the GPU instead; ?trigger=none plays it on load (manual mode)
+    ?text=CAUTION     the word on the band (default: WARNING)
+    ?color=amber      amber instead of red
+    ?y=50             vertical center of the band, in % of the screen height (default 50)
+    ?demo=1           fake temperatures that sweep through critical, for testing
+    ?preview=1        dark backdrop for checking the look outside OBS
+  Manual mode only (?trigger=none):
+    ?hold=4           seconds on screen before it leaves (default 4; 0 = stay)
+    ?repeat=30        play again every N seconds (default: once)
+    In OBS, tick "Refresh browser when scene becomes active" so it plays each time you show it.
+
+  Clicking the page replays it.
+-->
+<div class="band" id="band">
+  <div class="rail top"></div>
+  <div class="strip">
+    <svg class="sign left" viewBox="0 0 100 88" aria-hidden="true">
+      <path d="M50 6L95 84H5Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M50 32V58" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="50" cy="71" r="5" fill="currentColor"/>
+    </svg>
+    <div class="word" id="word">CAUTION</div>
+    <svg class="sign right" viewBox="0 0 100 88" aria-hidden="true">
+      <path d="M50 6L95 84H5Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M50 32V58" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="50" cy="71" r="5" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="rail bottom"></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

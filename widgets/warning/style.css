@@ -1,0 +1,146 @@
+/* Warning band: a dark scanline strip between two scrolling hazard rails. Sized in vw so it fits any canvas. */
+
+:root {
+  --hue: var(--red-6);
+  --hue-hi: var(--red-4);
+  --hue-deep: var(--red-10);
+  --ink: rgb(18 2 4 / 0.82);
+  --y: 50%;
+  --band-h: 15vw;
+  --rail-h: 1.3vw;
+}
+body.amber {
+  --hue: var(--orange-5);
+  --hue-hi: var(--yellow-3);
+  --hue-deep: var(--orange-11);
+  --ink: rgb(20 10 0 / 0.82);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; height: 100%; overflow: hidden; }
+body.preview { background: repeating-conic-gradient(var(--gray-8) 0 25%, var(--gray-9) 0 50%) 0 0 / 24px 24px; }
+
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--y);
+  height: var(--band-h);
+  translate: 0 -50%;
+  display: grid;
+  grid-template-rows: var(--rail-h) 1fr var(--rail-h);
+  row-gap: 0.5vw;
+  visibility: hidden;
+}
+
+/* ---------- strip: dark glass with red scanlines ---------- */
+
+.strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--hue) 28%, transparent) 0 0.12vw, transparent 0.12vw 0.42vw),
+    radial-gradient(60% 120% at 50% 50%, color-mix(in oklab, var(--hue) 22%, transparent), transparent 70%),
+    linear-gradient(90deg, transparent, var(--ink) 12%, var(--ink) 88%, transparent);
+  overflow: hidden;
+}
+/* A bright sweep that crosses the strip once on entry. */
+.strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 40%, color-mix(in oklab, var(--hue-hi) 45%, transparent) 50%, transparent 60%);
+  translate: -100% 0;
+}
+
+/* ---------- rails: scrolling hazard chevrons, opposite directions ---------- */
+
+.rail {
+  background: repeating-linear-gradient(-55deg, var(--hue) 0 0.9vw, transparent 0.9vw 1.8vw);
+  background-size: 3.15vw 100%;
+  filter: drop-shadow(0 0 0.4vw var(--hue));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  opacity: 0.9;
+}
+.rail.top { animation: rail-left 0.9s linear infinite; }
+.rail.bottom { animation: rail-right 0.9s linear infinite; }
+@keyframes rail-left { to { background-position: -3.15vw 0; } }
+@keyframes rail-right { to { background-position: 3.15vw 0; } }
+
+/* ---------- word and signs ---------- */
+
+.word {
+  font-family: var(--font-industrial);
+  font-weight: 900;
+  font-size: 9vw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transform: skewX(-12deg);
+  /* Glowing gradient letters with a dark outline. drop-shadow, not text-shadow, so the glow stays behind the gradient fill. */
+  color: transparent;
+  background: linear-gradient(180deg, var(--hue-hi) 10%, var(--hue) 55%, var(--hue-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* Outline from a tight dark shadow: text-stroke leaves marks where Bahnschrift's contours overlap. */
+  filter: drop-shadow(0 0 0.12vw color-mix(in oklab, var(--hue-deep) 60%, black)) drop-shadow(0 0 0.5vw var(--hue)) drop-shadow(0 0 1.6vw color-mix(in oklab, var(--hue) 60%, transparent));
+  white-space: nowrap;
+  padding-inline: 0.15em; /* the skew pushes the last letter past the box */
+}
+.sign {
+  width: 6vw;
+  flex: none;
+  color: var(--hue-hi);
+  filter: drop-shadow(0 0 0.5vw var(--hue));
+}
+
+/* ---------- timeline: .in plays the entry, then loops the flash; .out closes ---------- */
+
+body.in .band, body.out .band { visibility: visible; }
+
+body.in .band { animation: open 0.32s var(--ease-out-3) both; }
+body.in .rail.top { animation: slide-in-left 0.4s var(--ease-out-4) both, rail-left 0.9s linear 0.4s infinite; }
+body.in .rail.bottom { animation: slide-in-right 0.4s var(--ease-out-4) both, rail-right 0.9s linear 0.4s infinite; }
+body.in .strip::after { animation: sweep 0.7s var(--ease-in-out-2) 0.25s both; }
+body.in .word { animation: word-in 0.45s var(--ease-out-4) 0.12s both, flash 1.1s steps(1) 0.6s infinite; }
+body.in .sign.left { animation: word-in 0.45s var(--ease-out-4) 0.2s both, blink 0.55s steps(1) 0.6s infinite; }
+body.in .sign.right { animation: word-in 0.45s var(--ease-out-4) 0.2s both, blink 0.55s steps(1) 0.875s infinite; }
+
+body.out .band { animation: close 0.28s var(--ease-in-3) both; }
+
+@keyframes open {
+  from { transform: scaleY(0); opacity: 0; }
+  60%  { transform: scaleY(1.12); opacity: 1; }
+  to   { transform: scaleY(1); }
+}
+@keyframes close {
+  from { transform: scaleY(1); opacity: 1; }
+  30%  { transform: scaleY(1.08); }
+  to   { transform: scaleY(0); opacity: 0; }
+}
+@keyframes slide-in-left  { from { translate: 60% 0; opacity: 0; } }
+@keyframes slide-in-right { from { translate: -60% 0; opacity: 0; } }
+@keyframes sweep { from { translate: -100% 0; } to { translate: 100% 0; } }
+@keyframes word-in {
+  0%   { opacity: 0; scale: 1.5; filter: blur(0.4vw); }
+  40%  { opacity: 1; }
+  55%  { opacity: 0.2; }
+  70%  { opacity: 1; scale: 0.96; filter: none; }
+  to   { scale: 1; }
+}
+/* Mostly on, with a short dim beat, like an alarm light. */
+@keyframes flash {
+  0%, 70% { opacity: 1; }
+  70.01%, 85% { opacity: 0.35; }
+}
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail, body.in .rail.top, body.in .rail.bottom, body.in .word, body.in .sign.left, body.in .sign.right { animation: none; }
+}
