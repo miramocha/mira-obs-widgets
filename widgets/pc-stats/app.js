@@ -3,6 +3,11 @@ const show = (params.get("show") || "gpu,cpu").split(",").map((s) => s.trim().to
 const fahrenheit = params.get("unit")?.toLowerCase() === "f";
 if (params.get("layout") === "column") document.body.classList.add("column");
 if (params.get("preview")) document.body.classList.add("preview");
+// Size: ?scale=1.5 etc. Open Props sizes are rem-based, so scaling the root
+// font size scales the whole card; pixel-based motion is multiplied below.
+const SCALE = Math.min(4, Math.max(0.5, parseFloat(params.get("scale")) || 1));
+document.documentElement.style.fontSize = `${16 * SCALE}px`;
+
 // Themes: pastel (default), dark (glass cards), ember (dark + sparks when warm/hot).
 const theme = (params.get("theme") || "pastel").toLowerCase();
 if (theme === "pastel" || !["dark", "ember"].includes(theme)) document.body.classList.add("pastel");
@@ -15,6 +20,7 @@ document.body.classList.toggle("motion-off", AMP === 0);
 
 // Loaded only for the ember theme with motion on.
 const embers = theme === "ember" && AMP > 0 ? await import("./embers.js") : null;
+embers?.setScale(SCALE);
 
 // ?demo=1 feeds fake readings that sweep through every level, for tuning the look.
 const demo = params.has("demo");
@@ -121,7 +127,7 @@ function frame(now) {
     c.phase += dt * (0.35 + 1.4 * l);
     const drift = Math.sin(c.phase * Math.PI * 2) * 2;
     const hop = -Math.abs(Math.sin(c.phase * Math.PI)) * 5;
-    const y = (drift * (1 - l) + hop * l) * AMP;
+    const y = (drift * (1 - l) + hop * l) * AMP * SCALE;
     // Landing squash at the bottom of each hop.
     if (l > 0.3 && Math.floor(c.phase) !== Math.floor(prevPhase)) c.body.v += 0.6 * l * AMP;
 
@@ -131,7 +137,7 @@ function frame(now) {
     const bar = clamp(c.bar.step(dt), 0, 100);
 
     // Hot: a slight buzz from two mixed sines, not random noise.
-    const jitter = c.level === "hot" ? (Math.sin(t * 37) + Math.sin(t * 53)) * 0.4 * AMP : 0;
+    const jitter = c.level === "hot" ? (Math.sin(t * 37) + Math.sin(t * 53)) * 0.4 * AMP * SCALE : 0;
 
     const sy = 1 + heat - body;
     const sx = 1 - heat * 0.5 + body * 0.6;

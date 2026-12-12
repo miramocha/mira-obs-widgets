@@ -37,6 +37,7 @@ body.column #cards { flex-direction: column; }
 .card {
   --accent: var(--ok);
   width: 15rem;
+  flex: none; /* keep the size even when the OBS source is too narrow */
   padding: var(--size-3) var(--size-4);
   background: var(--card-bg);
   border: var(--border-size-1) solid var(--card-stroke);

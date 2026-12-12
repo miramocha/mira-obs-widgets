@@ -31,6 +31,9 @@ sprite.width = sprite.height = SPRITE;
 }
 
 const MAX = 220;
+let scale = 1;
+// Matches the widget's ?scale so sparks grow and travel with the cards.
+export function setScale(s) { scale = s; }
 const particles = [];
 const carry = new WeakMap(); // fractional spawns left over per card
 
@@ -39,9 +42,9 @@ function spawn(rect, amp) {
   particles.push({
     x: rect.left + Math.random() * rect.width,
     y: rect.top + rect.height * (0.35 + Math.random() * 0.65),
-    vx: (Math.random() - 0.5) * 10,
-    vy: -(18 + Math.random() * 38) * Math.min(amp, 1.6),
-    size: 3 + Math.random() * 6,
+    vx: (Math.random() - 0.5) * 10 * scale,
+    vy: -(18 + Math.random() * 38) * Math.min(amp, 1.6) * scale,
+    size: (3 + Math.random() * 6) * scale,
     life: 0,
     ttl: 1.1 + Math.random() * 1.6,
     sway: Math.random() * Math.PI * 2,
@@ -70,7 +73,7 @@ export function step(dt, t) {
     p.life += dt;
     if (p.life >= p.ttl) { particles.splice(i, 1); continue; }
     p.vy *= 1 - 0.25 * dt;                        // slow as they rise
-    p.x += (p.vx + Math.sin(t * 2.2 + p.sway) * 9) * dt;
+    p.x += (p.vx + Math.sin(t * 2.2 + p.sway) * 9 * scale) * dt;
     p.y += p.vy * dt;
 
     const k = p.life / p.ttl;
