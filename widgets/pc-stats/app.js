@@ -27,7 +27,7 @@ fx?.setScale(SCALE);
 const demo = params.has("demo");
 
 // Temperature levels in °C: [warm from, hot from, critical from]. Frost below COLD.
-const LEVELS = { gpu: [70, 83, 92], cpu: [75, 90, 95] };
+const LEVELS = { gpu: [70, 83, 92], cpu: [70, 85, 90] };
 const COLD = 45;
 const BAR_MIN = 30, BAR_MAX = 100;
 const HISTORY = 60; // sparkline samples, one per second
