@@ -3,13 +3,18 @@ const show = (params.get("show") || "gpu,cpu").split(",").map((s) => s.trim().to
 const fahrenheit = params.get("unit")?.toLowerCase() === "f";
 if (params.get("layout") === "column") document.body.classList.add("column");
 if (params.get("preview")) document.body.classList.add("preview");
-// Pastel is the default look; ?theme=dark gives the dark glass cards.
-if (params.get("theme") !== "dark") document.body.classList.add("pastel");
+// Themes: pastel (default), dark (glass cards), ember (dark + sparks when warm/hot).
+const theme = (params.get("theme") || "pastel").toLowerCase();
+if (theme === "pastel" || !["dark", "ember"].includes(theme)) document.body.classList.add("pastel");
+if (theme === "ember") document.body.classList.add("ember");
 
 // Motion strength: ?motion=off | (default) | big
 const motion = (params.get("motion") || "on").toLowerCase();
 const AMP = motion === "off" ? 0 : motion === "big" ? 2.2 : 1;
 document.body.classList.toggle("motion-off", AMP === 0);
+
+// Loaded only for the ember theme with motion on.
+const embers = theme === "ember" && AMP > 0 ? await import("./embers.js") : null;
 
 // ?demo=1 feeds fake readings that sweep through every level, for tuning the look.
 const demo = params.has("demo");
@@ -133,7 +138,17 @@ function frame(now) {
     c.el.style.transform = `translate(${jitter.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     c.value.style.transform = `scale(${(1 + squish * 0.5).toFixed(4)}, ${(1 - squish).toFixed(4)})`;
     c.fill.style.width = `${bar.toFixed(2)}%`;
+
+    // Embers: a few sparks when warm, a steady stream when hot, more the hotter it gets.
+    if (embers && c.temp != null) {
+      const [warm, hot] = LEVELS[c.key];
+      let rate = 0;
+      if (c.temp >= hot) rate = Math.min(12 + (c.temp - hot) * 3, 40);
+      else if (c.temp >= warm) rate = 2 + 6 * (c.temp - warm) / (hot - warm);
+      embers.emit(c.el, rate * AMP, dt, AMP);
+    }
   }
+  if (embers) embers.step(dt, t);
   requestAnimationFrame(frame);
 }
 if (AMP > 0) requestAnimationFrame(frame);

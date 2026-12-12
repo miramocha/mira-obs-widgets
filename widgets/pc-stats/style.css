@@ -145,3 +145,21 @@ body.pastel .card {
 }
 body.pastel .card[data-level="warm"] { --g1: var(--yellow-1); --g2: var(--orange-2); }
 body.pastel .card[data-level="hot"]  { --g1: var(--pink-2);   --g2: var(--red-2); }
+
+/* ---------- ?theme=ember: dark cards with a warm tint; embers.js adds sparks ---------- */
+
+body.ember {
+  --card-bg: color-mix(in oklab, color-mix(in oklab, var(--gray-12) 88%, var(--orange-11)) 88%, transparent);
+  --card-stroke: color-mix(in oklab, var(--orange-5) 18%, transparent);
+  --warm: var(--yellow-5);
+  --hot: var(--orange-6);
+}
+
+/* Spark layer over the cards; additive light, never blocks clicks. */
+.embers {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
