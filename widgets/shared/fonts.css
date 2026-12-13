@@ -1,0 +1,22 @@
+/* CetiBoba fonts (MiraCeti packages/cetiboba tokens.css): Nunito for text, Rounded M+ 1c for
+   Japanese and other glyphs Nunito lacks, Sono for numbers. Copied from
+   ceticore/appearance/font_files. All three are SIL Open Font License 1.1 (see OFL.txt).
+   Load after open-props: it points Open Props' font variables at these. */
+
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Rounded Mplus 1c"; src: url("fonts/MPLUSRounded1c-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Rounded Mplus 1c"; src: url("fonts/MPLUSRounded1c-Medium.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Rounded Mplus 1c"; src: url("fonts/MPLUSRounded1c-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Sono"; src: url("fonts/Sono-Medium.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Sono"; src: url("fonts/Sono-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+
+:root {
+  --font-body: "Nunito", "Rounded Mplus 1c", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Sono", ui-monospace, monospace;
+  /* Open Props names the widgets already use. */
+  --font-system-ui: var(--font-body);
+  --font-rounded-sans: var(--font-body);
+}

@@ -1,0 +1,6 @@
+Fonts in widgets/shared/fonts are used under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+
+Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+M PLUS Rounded 1c: Copyright 2016 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+Sono: Copyright 2022 The Sono Project Authors (https://github.com/sursly/sono)
