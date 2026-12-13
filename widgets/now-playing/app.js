@@ -131,6 +131,43 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// ---------- dreamy theme: star blinks and rising music notes ----------
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (theme === "dreamy" && !reduced) {
+  // Blink every 2.5-6 s, sometimes twice. CSS swaps to the closed eyes while .blink is on.
+  const blinkOnce = (ms) => { np.classList.add("blink"); setTimeout(() => np.classList.remove("blink"), ms); };
+  const blink = () => {
+    blinkOnce(130);
+    if (Math.random() < 0.25) setTimeout(() => blinkOnce(110), 260);
+    setTimeout(blink, 2500 + Math.random() * 3500);
+  };
+  setTimeout(blink, 1500);
+
+  // A pastel note floats up from the album art every so often while playing.
+  const notes = $("notes");
+  const GLYPHS = ["♪", "♫", "♬", "♩"];
+  const COLORS = ["#f48fb1", "#b39ddb", "#81d4fa", "#ffd66e", "#f7a0ab"];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const spawn = () => {
+    if (!np.hidden && np.classList.contains("playing") && !np.classList.contains("leave")) {
+      const n = document.createElement("span");
+      n.className = "note";
+      n.textContent = pick(GLYPHS);
+      n.style.setProperty("--c", pick(COLORS));
+      n.style.setProperty("--dx", `${(Math.random() * 2 - 0.6) * 2.5}rem`);
+      n.style.setProperty("--rot", `${(Math.random() * 2 - 1) * 25}deg`);
+      n.style.setProperty("--size", `${1 + Math.random() * 0.6}rem`);
+      n.style.setProperty("--t", `${2.2 + Math.random() * 1.2}s`);
+      n.style.left = `${(Math.random() - 0.5) * 3}rem`;
+      n.addEventListener("animationend", () => n.remove());
+      notes.append(n);
+    }
+    setTimeout(spawn, 650 + Math.random() * 700);
+  };
+  spawn();
+}
+
 poll();
 setInterval(poll, 1000);
 requestAnimationFrame(frame);

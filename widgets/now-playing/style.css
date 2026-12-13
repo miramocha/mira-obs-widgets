@@ -197,6 +197,119 @@ body.dreamy .np {
 body.dreamy .kicker { color: #e5557f; }
 body.dreamy .fill, body.dreamy .eq i { background: #e5557f; box-shadow: none; }
 
+/* ---------- shared bits used by the dreamy motion ---------- */
+
+.float { position: relative; width: max-content; }
+.np { position: relative; }
+.sheen, .star, .notes { display: none; }
+
+/* ---------- dreamy motion: matches the dreamy pc-stats cards ---------- */
+
+body.dreamy { padding: 4rem 2rem 1.25rem 1.25rem; } /* room for the star and rising notes */
+
+/* Idle float with a slow 3D tilt; livelier while playing. */
+body.dreamy .float {
+  transform-origin: 50% 100%;
+  animation: drift 6s var(--ease-in-out-2) infinite;
+}
+body.dreamy .float:has(.np.playing) { animation: drift 3.2s var(--ease-in-out-2) infinite; }
+@keyframes drift {
+  0%, 100% { transform: perspective(40rem) translateY(0) rotateX(2deg) rotateY(-4deg); }
+  50%      { transform: perspective(40rem) translateY(-0.3rem) rotateX(-2deg) rotateY(4deg); }
+}
+
+/* Glass sheen: a soft light sweep every few seconds. */
+body.dreamy .sheen {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+body.dreamy .sheen::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: -60%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent);
+  transform: skewX(-18deg);
+  animation: sheen 7s var(--ease-in-out-3) infinite;
+}
+@keyframes sheen {
+  0% { left: -60%; }
+  22%, 100% { left: 130%; }
+}
+
+/* Album art breathes a little while playing. */
+body.dreamy .np.playing .art-wrap { animation: breathe 1.2s var(--ease-in-out-2) infinite; }
+@keyframes breathe { 50% { transform: scale(1.03) rotate(-1deg); } }
+
+/* Star sticker on the top-right corner. */
+body.dreamy .star {
+  display: block;
+  position: absolute;
+  top: -1.5rem;
+  right: -1.1rem;
+  width: 3.4rem;
+  height: 3.4rem;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
+  transform: rotate(14deg);
+  animation: twinkle 2.8s var(--ease-in-out-2) infinite;
+}
+.star .body { fill: #ffd66e; }
+/* Playing: bob to the beat. */
+body.dreamy .np.playing .star { animation: vibe 0.6s var(--ease-in-out-2) infinite alternate; }
+@keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
+@keyframes vibe {
+  from { transform: rotate(4deg) scale(1, 1); }
+  to   { transform: rotate(22deg) scale(1.06, 0.94) translateY(0.1rem); }
+}
+.star .face, .star .zz, .star .shut { display: none; }
+.np.playing .star .f-play,
+.np:not(.playing) .star .f-sleep,
+.np:not(.playing) .star .zz { display: inline; }
+.np.blink .star .f-play .eyes { display: none; }
+.np.blink .star .f-play .shut { display: inline; }
+.star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
+@keyframes zz {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(8px, -14px); opacity: 0; }
+}
+
+/* Music notes rising from the album art (app.js adds them while playing). */
+body.dreamy .notes {
+  display: block;
+  position: absolute;
+  left: 2.5rem;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--size, 1.2rem);
+  line-height: 1;
+  color: var(--c);
+  text-shadow: 0 0 0.4rem rgb(255 255 255 / 0.9), 0 0.1rem 0.2rem rgb(214 130 200 / 0.35);
+  -webkit-text-stroke: 0.04rem rgb(255 255 255 / 0.9);
+  animation: note-rise var(--t, 2.6s) var(--ease-out-2) forwards;
+}
+@keyframes note-rise {
+  0%   { transform: translate(0, 0) rotate(0) scale(0.4); opacity: 0; }
+  15%  { opacity: 1; transform: translate(calc(var(--dx) * 0.2), -0.8rem) rotate(calc(var(--rot) * 0.3)) scale(1); }
+  60%  { transform: translate(calc(var(--dx) * 0.8), -2.6rem) rotate(calc(var(--rot) * -0.4)) scale(1); }
+  100% { transform: translate(var(--dx), -3.8rem) rotate(var(--rot)) scale(0.8); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .np, .eq i, .title span { animation: none !important; }
+  .np, .eq i, .title span, .float, .sheen::before, .art-wrap, .star, .star .zz { animation: none !important; }
+  .notes { display: none !important; }
 }
