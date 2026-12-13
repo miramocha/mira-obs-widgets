@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now playing</title>
+<link rel="stylesheet" href="/open-props/open-props.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  Now playing card. Data comes from /api/now-playing (lib/now-playing), which merges every
+  provider; today that is Windows media sessions (Spotify, browsers, most players).
+
+  Query options:
+    ?app=spotify      which players to show, comma list (default spotify); ?app=all for any
+                      known: spotify, chrome, edge, firefox, browser, media-player, vlc, other
+    ?paused=hide      what to do when paused: hide (default, after 5 s) | show
+    ?theme=dreamy     white/lavender card (default: dark glass); ?theme=pastel
+    ?scale=1.5        size multiplier, 0.5 to 4 (default 1)
+    ?preview=1        dark checkered backdrop for checking the look outside OBS
+
+  OBS source size at scale 1: 460 x 160.
+-->
+<main class="np" id="np" hidden>
+  <div class="art-wrap">
+    <img class="art" id="art" alt="">
+    <div class="art-fallback" aria-hidden="true">♪</div>
+  </div>
+  <div class="info">
+    <div class="meta">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="kicker">Now playing</span>
+      <span class="app" id="app"></span>
+    </div>
+    <div class="title"><span id="title"></span></div>
+    <div class="artist" id="artist"></div>
+    <div class="time">
+      <span id="pos">0:00</span>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <span id="dur">0:00</span>
+    </div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

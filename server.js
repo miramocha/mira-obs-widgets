@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startNowPlaying, nowPlaying, nowPlayingArt } from "./lib/now-playing/index.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777;
@@ -144,6 +145,18 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": MIME[".json"], "Cache-Control": "no-store" });
     return res.end(JSON.stringify(stats));
   }
+  // ?app=spotify (or a comma list) limits it to those players.
+  if (path === "/api/now-playing") {
+    const apps = url.searchParams.get("app")?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    res.writeHead(200, { "Content-Type": MIME[".json"], "Cache-Control": "no-store" });
+    return res.end(JSON.stringify(nowPlaying(apps)));
+  }
+  if (path.startsWith("/api/now-playing/art/")) {
+    const a = nowPlayingArt(path.slice("/api/now-playing/art/".length));
+    if (!a) return res.writeHead(404).end();
+    res.writeHead(200, { "Content-Type": a.type, "Cache-Control": "max-age=86400" });
+    return res.end(a.bytes);
+  }
   if (path === "/") {
     res.writeHead(302, { Location: "/pc-stats/" });
     return res.end();
@@ -168,5 +181,6 @@ createServer(async (req, res) => {
 });
 
 startGpu();
+startNowPlaying();
 pollCpu();
 setInterval(pollCpu, 1000);
