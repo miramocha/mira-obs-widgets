@@ -23,7 +23,7 @@
 -->
 <!-- .float carries the idle bob and tilt, so .np keeps its own enter/leave/bump animations. -->
 <div class="float" id="float">
-<main class="np" id="np" hidden>
+<main class="np" id="np" data-mouth="a" hidden>
   <div class="sheen" aria-hidden="true"></div>
   <div class="art-wrap">
     <img class="art" id="art" alt="">
@@ -52,7 +52,16 @@
         <ellipse cx="64.5" cy="55" rx="4.4" ry="2.3" fill="#f2899c" opacity=".85" stroke="none"/>
         <g class="eyes" fill="#fff" stroke-width="1.7"><circle cx="41" cy="47.5" r="3"/><circle cx="59" cy="47.5" r="3"/></g>
         <path class="shut" d="M38 48Q41 50 44 48M56 48Q59 50 62 48" fill="none" stroke-width="1.7"/>
-        <path d="M45.6 54.2Q50 52 54.4 54.2Q55.4 59.6 50 60.2Q44.6 59.6 45.6 54.2Z" fill="#f7a0ab" stroke-width="1.2"/>
+        <!-- >< eyes, shown now and then while singing (app.js adds .squint) -->
+        <path class="squint" d="M38 44.2L43.6 47.5L38 50.8M62 44.2L56.4 47.5L62 50.8" fill="none" stroke-width="1.8"/>
+        <!-- Mouth shapes A E I O U; while playing app.js swaps between them at random (data-mouth on .np). -->
+        <g class="mouths" fill="#f7a0ab" stroke-width="1.2">
+          <path class="m m-a" d="M45 53.5Q50 52.4 55 53.5Q55.9 61 50 61.5Q44.1 61 45 53.5Z"/>
+          <path class="m m-e" d="M44.4 54.4Q50 53.4 55.6 54.4Q55 58.4 50 58.7Q45 58.4 44.4 54.4Z"/>
+          <path class="m m-i" d="M45 55Q50 54.2 55 55Q54 57.3 50 57.5Q46 57.3 45 55Z"/>
+          <ellipse class="m m-o" cx="50" cy="56.6" rx="3" ry="3.7"/>
+          <ellipse class="m m-u" cx="50" cy="56.2" rx="1.9" ry="2.2"/>
+        </g>
       </g>
       <g class="face f-sleep" fill="none">
         <ellipse cx="35.5" cy="55" rx="4.4" ry="2.3" fill="#a9cdf0" opacity=".9" stroke="none"/>

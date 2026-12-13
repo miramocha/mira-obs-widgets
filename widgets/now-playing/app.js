@@ -135,6 +135,8 @@ function frame(now) {
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (theme === "dreamy" && !reduced) {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
   // Blink every 2.5-6 s, sometimes twice. CSS swaps to the closed eyes while .blink is on.
   const blinkOnce = (ms) => { np.classList.add("blink"); setTimeout(() => np.classList.remove("blink"), ms); };
   const blink = () => {
@@ -144,11 +146,32 @@ if (theme === "dreamy" && !reduced) {
   };
   setTimeout(blink, 1500);
 
+  // While playing, now and then squeeze the eyes into >< for a second or two, like singing along.
+  const squint = () => {
+    if (np.classList.contains("playing")) {
+      np.classList.add("squint");
+      setTimeout(() => np.classList.remove("squint"), 1100 + Math.random() * 900);
+    }
+    setTimeout(squint, 4000 + Math.random() * 5000);
+  };
+  setTimeout(squint, 3000);
+
+  // Singing: jump to a random vowel mouth (never the same twice in a row); quicker during >< eyes.
+  const VOWELS = ["a", "e", "i", "o", "u"];
+  const sing = () => {
+    if (np.classList.contains("playing")) {
+      const choices = VOWELS.filter((v) => v !== np.dataset.mouth);
+      np.dataset.mouth = pick(choices);
+    }
+    const fast = np.classList.contains("squint");
+    setTimeout(sing, fast ? 110 + Math.random() * 120 : 160 + Math.random() * 220);
+  };
+  sing();
+
   // A pastel note floats up from the album art every so often while playing.
   const notes = $("notes");
   const GLYPHS = ["♪", "♫", "♬", "♩"];
   const COLORS = ["#f48fb1", "#b39ddb", "#81d4fa", "#ffd66e", "#f7a0ab"];
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const spawn = () => {
     if (!np.hidden && np.classList.contains("playing") && !np.classList.contains("leave")) {
       const n = document.createElement("span");

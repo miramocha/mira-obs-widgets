@@ -275,6 +275,18 @@ body.dreamy .np.playing .star { animation: vibe 0.6s var(--ease-in-out-2) infini
 .np:not(.playing) .star .zz { display: inline; }
 .np.blink .star .f-play .eyes { display: none; }
 .np.blink .star .f-play .shut { display: inline; }
+
+/* Singing: one of five mouth shapes, A E I O U, picked at random by app.js (data-mouth). */
+.star .squint, .star .m { display: none; }
+.np[data-mouth="a"] .star .m-a,
+.np[data-mouth="e"] .star .m-e,
+.np[data-mouth="i"] .star .m-i,
+.np[data-mouth="o"] .star .m-o,
+.np[data-mouth="u"] .star .m-u { display: inline; }
+/* >< eyes for a beat of feeling it (app.js also switches mouths faster then). */
+.np.squint .star .f-play .eyes,
+.np.squint .star .f-play .shut { display: none; }
+.np.squint .star .f-play .squint { display: inline; }
 .star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
 @keyframes zz {
   0%   { transform: translate(0, 0); opacity: 0; }
