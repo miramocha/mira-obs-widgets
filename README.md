@@ -1,6 +1,6 @@
-# obs-widgets
+# mira-obs-widgets
 
-Local pages for OBS browser sources. `server.js` serves the widgets and the readings they use. It listens on `127.0.0.1` only (port 4777).
+Local pages for OBS browser sources. `server.js` serves the widgets and the readings they use. It listens on `127.0.0.1` only (port 4777), so `localhost` URLs work in OBS.
 
 ## Start
 
@@ -15,6 +15,8 @@ Windows can use `start.cmd`. Linux and macOS can use `sh start.sh`. The process 
 
 In OBS, add a **Browser** source and paste a widget URL. Leave this process running while you stream.
 
+GPU readings need an NVIDIA card. Now playing works on Windows and Linux. CPU readings need the Windows helper or LibreHardwareMonitor. On macOS, only the warning band with `trigger=none` works.
+
 Add `?preview=1` to see the page on a dark backdrop in a normal browser. Add `?demo=1` to drive it with fake readings.
 
 ## PC stats
@@ -27,22 +29,22 @@ GPU and CPU cards: temperature, a one-minute sparkline, load, and one extra figu
 | --- | --- | --- | --- |
 | ![Pastel PC stats cards](docs/pc-stats-pastel.png) | ![Dark PC stats cards](docs/pc-stats-dark.png) | ![Ember PC stats cards](docs/pc-stats-ember.png) | ![Dreamy PC stats cards](docs/pc-stats-dreamy.png) |
 
-`pastel` is the default. `dreamy` adds the star. These shots use this machine’s live readings.
+`pastel` is the default. `dreamy` adds the star. The screenshots use real readings.
 
 GPU numbers come from `nvidia-smi` (one sample per second). The NVIDIA driver has to be on `PATH`.
 
-CPU numbers come from `helpers/cpu-sensors`. On Windows, run `start-cpu-helper.cmd`. Windows asks for administrator approval, because CPU temperature reads need it. Keep that window open. The helper serves `http://localhost:4778/` (`CPU_HELPER_URL`). Current LibreHardwareMonitorLib builds also need the [PawnIO](https://pawnio.eu/) driver; without it, temperature and power stay empty.
+CPU numbers come from `helpers/cpu-sensors`. On Windows, run `start-cpu-helper.cmd`. Windows asks for administrator approval, because CPU temperature reads need it. Keep that window open. The helper serves `http://localhost:4778/`. Set `CPU_HELPER_URL` to use another address. Current LibreHardwareMonitorLib builds also need the [PawnIO](https://pawnio.eu/) driver; without it, temperature and power stay empty.
 
-When the helper does not answer with a temperature, the server reads LibreHardwareMonitor’s web server at `http://localhost:8085/data.json` (`LHM_URL`).
+When the helper doesn’t answer with a temperature, the server reads LibreHardwareMonitor’s web server at `http://localhost:8085/data.json`. Set `LHM_URL` to use another address.
 
 | Query | Default | Effect |
 | --- | --- | --- |
 | `show` | `gpu,cpu` | Cards to draw, in that order |
-| `layout` | row | `column` stacks the cards |
+| `layout` | `row` | `column` stacks the cards |
 | `scale` | `1` | Size multiplier, from 0.5 to 4. Size the OBS source to match |
 | `unit` | Celsius | `f` shows Fahrenheit |
-| `theme` | pastel | `dark`, `ember`, or `dreamy` |
-| `motion` | on | `off` or `big` |
+| `theme` | `pastel` | `dark`, `ember`, or `dreamy` |
+| `motion` | `on` | `off` or `big` |
 
 Temperature bands, in °C, live in `widgets/shared/levels.js`. The warning band uses the same critical line.
 
@@ -61,13 +63,13 @@ Below 45 °C the card shows frost.
 | --- | --- |
 | ![Red warning band while it is open](docs/warning-red.png) | ![Amber warning band while it is open](docs/warning-amber.png) |
 
-A band across the frame. Red is the default. Amber is `?color=amber`. Both shots are the band while it is open. Size the OBS source to the canvas (1920×1080, or whatever you output). Leave the source visible the whole time. The band opens when the watched temperature reaches critical, and closes once the reading is 2 °C under that line.
+A full-width band that opens when a temperature reaches critical. Red is the default. Amber is `?color=amber`. Both screenshots show the band open. Size the OBS source to the canvas (1920×1080, or whatever you output). Leave the source visible the whole time. The band opens when the watched temperature reaches critical, and closes once the reading is 2 °C under that line.
 
 | Query | Default | Effect |
 | --- | --- | --- |
 | `trigger` | `cpu` | `gpu` watches the GPU. `none` plays the band when the page loads |
 | `text` | `WARNING` | The word on the band, up to 24 characters |
-| `color` | red | `amber` |
+| `color` | `red` | `amber` |
 | `y` | `50` | Vertical center, as a percent of the frame height (5–95) |
 
 With `trigger=none`:
@@ -75,7 +77,7 @@ With `trigger=none`:
 | Query | Default | Effect |
 | --- | --- | --- |
 | `hold` | `4` | Seconds on screen. `0` leaves it up |
-| `repeat` | once | `repeat=30` plays again every 30 seconds |
+| `repeat` | `once` | `repeat=30` plays again every 30 seconds |
 
 In OBS, turn on **Refresh browser when scene becomes active** so a manual band plays each time you show that scene. A click on the page replays it.
 
@@ -95,13 +97,13 @@ On Windows, the server starts `helpers/media-session` and reads the system media
 dotnet build helpers/media-session -c Release
 ```
 
-On Linux, the server reads MPRIS through `playerctl`. Install that package (`sudo apt install playerctl`, or the equivalent). `PLAYERCTL` selects another binary.
+On Linux, the server reads MPRIS through `playerctl`. Install that package (`sudo apt install playerctl`, or the equivalent). Set `PLAYERCTL` to use another binary.
 
 | Query | Default | Effect |
 | --- | --- | --- |
 | `app` | `spotify` | Comma-separated player names, or `all` |
 | `paused` | `hide` | The card hides 5 seconds after pause. `show` keeps it |
-| `theme` | dark | `dreamy` or `pastel` |
+| `theme` | `dark` | `dreamy` or `pastel` |
 | `scale` | `1` | Size multiplier, from 0.5 to 4 |
 
 Player names the filter understands include `spotify`, `chrome`, `edge`, `firefox`, `opera`, `brave`, `vivaldi`, `browser`, `media-player`, `vlc`, `mpv`, and `other`.
