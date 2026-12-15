@@ -23,6 +23,12 @@ Add `?preview=1` to see the page on a dark backdrop in a normal browser. Add `?d
 
 GPU and CPU cards: temperature, a one-minute sparkline, load, and one extra figure (GPU memory, or CPU power). Card color follows the temperature. The CPU card stays out of the layout until a CPU source answers.
 
+| `pastel` | `dark` | `ember` | `dreamy` |
+| --- | --- | --- | --- |
+| ![Pastel PC stats cards](docs/pc-stats-pastel.png) | ![Dark PC stats cards](docs/pc-stats-dark.png) | ![Ember PC stats cards](docs/pc-stats-ember.png) | ![Dreamy PC stats cards](docs/pc-stats-dreamy.png) |
+
+`pastel` is the default. `dreamy` adds the star. These shots use this machine’s live readings.
+
 GPU numbers come from `nvidia-smi` (one sample per second). The NVIDIA driver has to be on `PATH`.
 
 CPU numbers come from `helpers/cpu-sensors`. On Windows, run `start-cpu-helper.cmd`. Windows asks for administrator approval, because CPU temperature reads need it. Keep that window open. The helper serves `http://localhost:4778/` (`CPU_HELPER_URL`). Current LibreHardwareMonitorLib builds also need the [PawnIO](https://pawnio.eu/) driver; without it, temperature and power stay empty.
@@ -51,7 +57,11 @@ Below 45 °C the card shows frost.
 
 `http://localhost:4777/warning/`
 
-A band across the frame. Size the OBS source to the canvas (1920×1080, or whatever you output). Leave the source visible the whole time. The band opens when the watched temperature reaches critical, and closes once the reading is 2 °C under that line.
+| `red` | `amber` |
+| --- | --- |
+| ![Red warning band while it is open](docs/warning-red.png) | ![Amber warning band while it is open](docs/warning-amber.png) |
+
+A band across the frame. Red is the default. Amber is `?color=amber`. Both shots are the band while it is open. Size the OBS source to the canvas (1920×1080, or whatever you output). Leave the source visible the whole time. The band opens when the watched temperature reaches critical, and closes once the reading is 2 °C under that line.
 
 | Query | Default | Effect |
 | --- | --- | --- |
@@ -73,7 +83,11 @@ In OBS, turn on **Refresh browser when scene becomes active** so a manual band p
 
 `http://localhost:4777/now-playing/`
 
-Title, artist, progress, and album art for one player. At scale 1, set the OBS source to 460×160. The dreamy theme needs 480×210 for the star and the notes.
+| `dark` | `pastel` | `dreamy` |
+| --- | --- | --- |
+| ![Dark now playing card](docs/now-playing-dark.png) | ![Pastel now playing card](docs/now-playing-pastel.png) | ![Dreamy now playing card with notes](docs/now-playing-dreamy.png) |
+
+Title, artist, progress, and album art for one player. `dark` is the default. At scale 1, set the OBS source to 460×160. `dreamy` adds the star and the rising notes, and needs 480×210 so both stay inside the source.
 
 On Windows, the server starts `helpers/media-session` and reads the system media sessions (the same list as the media-key flyout): Spotify, browsers, and most desktop players. Build it once, with the .NET 9 SDK:
 
