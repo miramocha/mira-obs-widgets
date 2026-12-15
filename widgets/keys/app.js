@@ -76,6 +76,17 @@ function release(el) {
   s.v -= 6.5 * AMP;                    // springs up past its full height, then wobbles
 }
 
+// Space makes the whole board jump: it stretches on takeoff and squashes on landing.
+// Height is in px at scale 1; the peak is JUMP_V² / (2 * GRAVITY), about 22 px.
+const SPACE = KEYS.find((k) => k.cap === "Space")?.id;
+const JUMP_V = 210, GRAVITY = 1000;
+let jumpY = 0, jumpV = 0;
+function jump() {
+  if (AMP === 0 || jumpY > 0 || jumpV > 0) return; // no double jump
+  jumpV = JUMP_V;
+  body.v = -2.2 * AMP;
+}
+
 let last = performance.now(), phase = 0, angle = 0;
 let energy = 0; // 0..1 from presses per second; does what CPU/GPU load does on the cards
 function frame(now) {
@@ -88,7 +99,12 @@ function frame(now) {
   const prev = phase;
   phase += dt * (0.35 + 1.4 * energy);
   if (energy > 0.3 && Math.floor(phase) !== Math.floor(prev)) body.v += 0.3 * energy * AMP;
-  const y = (Math.sin(phase * Math.PI * 2) * 2 * (1 - energy) - Math.abs(Math.sin(phase * Math.PI)) * 5 * energy) * px;
+  if (jumpY > 0 || jumpV > 0) {
+    jumpV -= GRAVITY * dt;
+    jumpY += jumpV * dt;
+    if (jumpY <= 0) { jumpY = jumpV = 0; body.v += 2 * AMP; }
+  }
+  const y = -jumpY * Math.min(AMP, 1.5) * scale + (Math.sin(phase * Math.PI * 2) * 2 * (1 - energy) - Math.abs(Math.sin(phase * Math.PI)) * 5 * energy) * px;
 
   // Gentler tilt than the cards: the board is twice as wide, and keys must stay readable.
   const tilt = Math.min(AMP, 1.5);
@@ -125,6 +141,7 @@ function set(id, down) {
     clearTimeout(releases.get(id));
     pressedAt.set(id, performance.now());
     press(el);
+    if (id === SPACE) jump();
     recent.push(performance.now());
     active();
     if (sparkly) burst(el);

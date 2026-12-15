@@ -16,7 +16,7 @@ html, body { background: transparent; }
 body {
   font-family: var(--font-mono);
   color: var(--text);
-  padding: 3rem 2.25rem 1.75rem 1.75rem; /* room for the star, bob, tilt and glow */
+  padding: 4.75rem 2.25rem 1.75rem 1.75rem; /* room for the star, jump, tilt and glow */
   overflow: hidden;
 }
 body.preview {
@@ -209,7 +209,7 @@ body.dreamy .star {
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
 }
-body.dreamy:not(.no-mouse) { padding: 6rem 4rem 1.75rem 1.75rem; } /* room for the big star */
+body.dreamy:not(.no-mouse) { padding: 7.75rem 4rem 1.75rem 1.75rem; } /* room for the big star */
 /* Keyboard only: a smaller star, so it doesn't cover the 4 and 5 keys. */
 body.dreamy.no-mouse .star { top: -1.7rem; right: -1.2rem; width: 3.8rem; height: 3.8rem; }
 @keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
