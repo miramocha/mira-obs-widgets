@@ -87,6 +87,14 @@ function jump() {
   body.v = -2.2 * AMP;
 }
 
+// Ctrl ducks: the board stays squished while it is held. With a movement key down as well
+// it also leans back, like a slide.
+const idOf = (cap) => KEYS.find((k) => k.cap === cap)?.id;
+const isDown = (id) => !!els.get(id)?.classList.contains("down");
+const CTRL = idOf("Ctrl"), MOVE = ["W", "A", "S", "D"].map(idOf);
+const duck = new Spring(220, 14); // 0 standing, about 0.22 ducked
+const lean = new Spring(160, 14); // degrees
+
 let last = performance.now(), phase = 0, angle = 0;
 let energy = 0; // 0..1 from presses per second; does what CPU/GPU load does on the cards
 function frame(now) {
@@ -110,9 +118,13 @@ function frame(now) {
   const tilt = Math.min(AMP, 1.5);
   const ry = Math.sin(t * 0.37) * 4 * tilt, rx = Math.sin(t * 0.29 + 1) * 2.5 * tilt;
   const b = clamp(body.step(dt), -0.14, 0.14);
+  const ducked = isDown(CTRL);
+  duck.target = ducked ? 0.22 * Math.min(AMP, 1.5) : 0;
+  lean.target = ducked && MOVE.some(isDown) ? 2 * Math.min(AMP, 1.5) : 0;
+  const d = duck.step(dt), sk = lean.step(dt);
   board.style.transform =
     `translateY(${y.toFixed(2)}px) perspective(${1000 * scale}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) ` +
-    `scale(${(1 + b * 0.6).toFixed(4)}, ${(1 - b).toFixed(4)})`;
+    `skewX(${sk.toFixed(2)}deg) scale(${(1 + b * 0.6 + d * 0.1).toFixed(4)}, ${(1 - b - d).toFixed(4)})`;
   content.style.transform = `translate(${(ry * 0.35 * scale).toFixed(2)}px, ${(-rx * 0.35 * scale).toFixed(2)}px)`;
 
   for (const [el, s] of springs) {
@@ -207,7 +219,7 @@ if (sparkly) {
 // ---------- input ----------
 
 if (params.get("demo")) {
-  const ids = KEYS.filter((k) => "WASDQERFG".includes(k.cap) || ["Shift", "Space"].includes(k.cap)).map((k) => k.id);
+  const ids = KEYS.filter((k) => "WASDQERFG".includes(k.cap) || ["Shift", "Space", "Ctrl"].includes(k.cap)).map((k) => k.id);
   ids.push("Mouse1", "Mouse1", "Mouse2", "Mouse5");
   setInterval(() => {
     const id = ids[Math.floor(Math.random() * ids.length)];
