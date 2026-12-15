@@ -12,7 +12,8 @@ if (params.get("mouse") === "off") document.body.classList.add("no-mouse");
 const MIN_PRESS_MS = 80;      // quick taps stay lit at least this long
 const IDLE_MS = 20000;        // the star falls asleep after this
 const board = document.getElementById("board");
-const sparkly = theme === "dreamy" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sparkly = theme === "dreamy" && !reduced;
 
 const els = new Map(); // id -> element
 for (const k of KEYS) {
@@ -35,6 +36,24 @@ function active() {
   board.classList.remove("idle");
 }
 
+// The key springs back; CSS .pop does the stretch and wobble.
+function release(el) {
+  el.classList.remove("down");
+  el.classList.add("pop");
+}
+for (const el of els.values()) el.addEventListener("animationend", (e) => { if (e.animationName === "pop") el.classList.remove("pop"); });
+
+// The whole board dips a little with each press.
+let dip = null;
+function bounce() {
+  if (reduced) return;
+  dip?.cancel();
+  dip = board.animate(
+    { scale: ["1 1", "1.006 0.982", "0.997 1.008", "1 1"], easing: "ease-out" },
+    { duration: 260 },
+  );
+}
+
 function set(id, down) {
   const el = els.get(id);
   if (!el) return;
@@ -42,15 +61,17 @@ function set(id, down) {
     if (pressedAt.has(id)) return;
     clearTimeout(releases.get(id));
     pressedAt.set(id, performance.now());
+    el.classList.remove("pop");
     el.classList.add("down");
+    bounce();
     recent.push(performance.now());
     active();
     if (sparkly) burst(el);
   } else if (pressedAt.has(id)) {
     const left = MIN_PRESS_MS - (performance.now() - pressedAt.get(id));
     pressedAt.delete(id);
-    if (left > 0) releases.set(id, setTimeout(() => el.classList.remove("down"), left));
-    else el.classList.remove("down");
+    if (left > 0) releases.set(id, setTimeout(() => release(el), left));
+    else release(el);
   }
 }
 
