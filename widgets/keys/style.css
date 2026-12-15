@@ -24,6 +24,7 @@ body.preview {
   min-height: 100vh;
 }
 
+.stage { position: relative; width: max-content; }
 .board {
   position: relative;
   transform-origin: 50% 100%;
@@ -37,7 +38,8 @@ body.preview {
   transition: opacity 0.25s var(--ease-3);
   will-change: transform; /* app.js drives it with springs, like the pc-stats cards */
 }
-.board.away { opacity: 0; }
+.star-host { transition: opacity 0.25s var(--ease-3); }
+.board.away, .board.away ~ .star-host { opacity: 0; }
 
 /* Glow ring and light sweep, same as pc-stats (--angle and --glow from app.js). */
 .ring-wrap {
@@ -196,30 +198,38 @@ body.dreamy .board {
 
 /* ---------- dreamy extras: star and press sparkles ---------- */
 
-.star { display: none; }
-body.dreamy .star {
+.star-host { display: none; }
+body.dreamy .star-host {
   display: block;
   position: absolute;
   top: -3.9rem;
   right: -2.6rem;
   width: 7.6rem;
   height: 7.6rem;
+  transform-origin: 50% 85%;
+  will-change: transform;
+  pointer-events: none;
+}
+.star {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
 }
-body.dreamy:not(.no-mouse) { padding: 7.75rem 4rem 1.75rem 1.75rem; } /* room for the big star */
+body.dreamy:not(.no-mouse) { padding: 8.5rem 4rem 1.75rem 1.75rem; } /* room for the big star */
 /* Keyboard only: a smaller star, so it doesn't cover the 4 and 5 keys. */
-body.dreamy.no-mouse .star { top: -1.7rem; right: -1.2rem; width: 3.8rem; height: 3.8rem; }
+body.dreamy.no-mouse .star-host { top: -1.7rem; right: -1.2rem; width: 3.8rem; height: 3.8rem; }
 @keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
 .star .body { fill: #ffd66e; }
 .star .face, .star .zz, .star .shut, .star .squint { display: none; }
-.board:not(.idle) .star .f-awake,
-.board.idle .star .f-sleep,
-.board.idle .star .zz { display: inline; }
-.board.blink .star .eyes, .board.squint .star .eyes, .board.squint .star .shut { display: none; }
-.board.blink:not(.squint) .star .shut, .board.squint .star .squint { display: inline; }
+.board:not(.idle) ~ .star-host .star .f-awake,
+.board.idle ~ .star-host .star .f-sleep,
+.board.idle ~ .star-host .star .zz { display: inline; }
+.board.blink ~ .star-host .star .eyes, .board.squint ~ .star-host .star .eyes, .board.squint ~ .star-host .star .shut { display: none; }
+.board.blink:not(.squint) ~ .star-host .star .shut, .board.squint ~ .star-host .star .squint { display: inline; }
 .star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
 @keyframes zz {
   0%   { transform: translate(0, 0); opacity: 0; }

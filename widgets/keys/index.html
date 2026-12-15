@@ -22,6 +22,7 @@
 
   OBS source size at scale 1: 570 x 400, dreamy 600 x 450 (with ?mouse=off, any theme: 430 x 400).
 -->
+<div class="stage">
 <main class="board" id="board">
   <div class="ring-wrap" aria-hidden="true"><div class="ring"></div></div>
   <div class="sheen" aria-hidden="true"></div>
@@ -36,7 +37,10 @@
     <div class="palm"></div>
   </div>
   </div>
-  <!-- Star sticker (dreamy theme only): blinks, squeezes >< during fast input, sleeps when idle. -->
+</main>
+<!-- Outside the board, so it follows the corner with its own springs (app.js).
+     Star sticker (dreamy theme only): blinks, squeezes >< during fast input, sleeps when idle. -->
+<div class="star-host" id="star">
   <svg class="star" viewBox="11.61 8.61 76.78 76.78" aria-hidden="true">
     <path class="body" d="M42.94 14.76Q50 7.32 57.06 14.76L66.81 26.86L81.33 32.4Q90.59 36.81 85.7 45.83L77.2 58.84L76.42 74.36Q75.09 84.53 65 82.66L50 78.6L35 82.66Q24.91 84.53 23.58 74.36L22.8 58.84L14.3 45.83Q9.41 36.81 18.67 32.4L33.19 26.86Z"/>
     <g transform="translate(0 -5)" stroke="#2b1d2e" stroke-linecap="round" stroke-linejoin="round">
@@ -58,7 +62,8 @@
     </g>
     <text class="zz" x="72" y="22" font-size="11" font-weight="700" fill="#7aa9d8">z</text>
   </svg>
-</main>
+</div>
+</div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

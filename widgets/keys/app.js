@@ -55,6 +55,16 @@ class Spring {
 
 const content = document.getElementById("content");
 const body = new Spring(220, 9); // whole-board squash
+
+// The star is its own character: it trails the board's corner on loose springs, and squashes by itself.
+const starEl = document.getElementById("star");
+const starX = new Spring(240, 13), starY = new Spring(240, 13); // offset in px at scale 1
+const starSquash = new Spring(260, 9);                          // + = flat
+const later = (ms, fn) => setTimeout(fn, ms);                   // it reacts just after the board
+let boardW = 0, boardH = 0; // in px at scale 1
+const measure = () => { boardW = board.offsetWidth / scale; boardH = board.offsetHeight / scale; };
+new ResizeObserver(measure).observe(board);
+
 const springs = new Map();       // element -> its squash spring: + = flat, - = stretched
 for (const el of els.values()) {
   const s = new Spring(300, 12);
@@ -68,6 +78,7 @@ function press(el) {
   s.target = 0.08 * AMP;             // held keys stay a little flat
   s.v += 6 * AMP;
   body.v += 0.9 * AMP;
+  starSquash.v += 0.8 * AMP;
 }
 function release(el) {
   const s = springs.get(el);
@@ -85,6 +96,7 @@ function jump() {
   if (AMP === 0 || jumpY > 0 || jumpV > 0) return; // no double jump
   jumpV = JUMP_V;
   body.v = -2.2 * AMP;
+  later(70, () => { starY.v -= 180 * Math.min(AMP, 1.5); starSquash.v -= 4.5 * AMP; });
 }
 
 // Ctrl ducks: the board stays squished while it is held. With a movement key down as well
@@ -110,7 +122,7 @@ function frame(now) {
   if (jumpY > 0 || jumpV > 0) {
     jumpV -= GRAVITY * dt;
     jumpY += jumpV * dt;
-    if (jumpY <= 0) { jumpY = jumpV = 0; body.v += 2 * AMP; }
+    if (jumpY <= 0) { jumpY = jumpV = 0; body.v += 2 * AMP; later(60, () => { starSquash.v += 5 * AMP; }); }
   }
   const y = -jumpY * Math.min(AMP, 1.5) * scale + (Math.sin(phase * Math.PI * 2) * 2 * (1 - energy) - Math.abs(Math.sin(phase * Math.PI)) * 5 * energy) * px;
 
@@ -126,6 +138,15 @@ function frame(now) {
     `translateY(${y.toFixed(2)}px) perspective(${1000 * scale}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) ` +
     `skewX(${sk.toFixed(2)}deg) scale(${(1 + b * 0.6 + d * 0.1).toFixed(4)}, ${(1 - b - d).toFixed(4)})`;
   content.style.transform = `translate(${(ry * 0.35 * scale).toFixed(2)}px, ${(-rx * 0.35 * scale).toFixed(2)}px)`;
+
+  // Where the board's top-right corner went, ignoring the small tilt; the star springs after it.
+  const sx = b * 0.6 + d * 0.1, sy = b + d;
+  starX.target = boardW / 2 * sx - boardH * Math.tan(sk * Math.PI / 180);
+  starY.target = y / scale + boardH * sy;
+  starSquash.target = ducked ? 0.16 * Math.min(AMP, 1.5) : 0;
+  const q = clamp(starSquash.step(dt), -0.2, 0.3);
+  starEl.style.transform =
+    `translate(${(starX.step(dt) * scale).toFixed(2)}px, ${(Math.max(starY.step(dt), -44) * scale).toFixed(2)}px) scale(${(1 + q * 0.6).toFixed(4)}, ${(1 - q).toFixed(4)})`;
 
   for (const [el, s] of springs) {
     if (!s.target && Math.abs(s.x) < 0.0005 && Math.abs(s.v) < 0.005) {
