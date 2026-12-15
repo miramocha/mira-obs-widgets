@@ -4,6 +4,7 @@
 //   {"k":"17","down":true}      a key, by decimal scan code (extended keys add 0xE000)
 //   {"k":"Mouse1","down":true}  Mouse1 left, 2 right, 3 middle, 4 and 5 side buttons
 //   {"wheel":1}                 1 up, -1 down
+//   {"m":[12,-3]}               mouse movement since the last report (relative counts, never a position)
 //   {"paused":true}             Ctrl+Alt+K toggles reporting
 //
 // It only listens (no hook, no injection) and drops every key that isn't listed in the
@@ -59,13 +60,20 @@ unsafe
     if (!Native.RegisterHotKey(hwnd, 1, 0x4000 | 0x2 | 0x1, 'K')) // no-repeat, Ctrl, Alt
         Console.Error.WriteLine("Ctrl+Alt+K is taken by another program; the pause hotkey is off");
     Native.SetTimer(hwnd, 1, 250, 0);
+    Native.SetTimer(hwnd, 2, 16, 0);
+    int moveX = 0, moveY = 0;
     Send($"{{\"paused\":{(paused ? "true" : "false")}}}");
 
     var buf = stackalloc byte[128];
     const int Header = 24; // RAWINPUTHEADER on 64-bit
     while (Native.GetMessageW(out var msg, 0, 0, 0) > 0)
     {
-        if (msg.Message == 0x0113) // WM_TIMER: release keys whose key-up we never saw (an admin window took focus)
+        if (msg.Message == 0x0113 && msg.WParam == 2) // WM_TIMER 2: send the summed mouse movement
+        {
+            if ((moveX != 0 || moveY != 0) && !paused) Send($"{{\"m\":[{moveX},{moveY}]}}");
+            moveX = moveY = 0;
+        }
+        else if (msg.Message == 0x0113) // WM_TIMER: release keys whose key-up we never saw (an admin window took focus)
         {
             foreach (var (k, h) in held.ToArray())
                 if (Environment.TickCount64 - h.Since > 250 && (Native.GetAsyncKeyState(h.Vk) & 0x8000) == 0) Set(k, false, 0);
@@ -89,8 +97,9 @@ unsafe
                     int scan = d[0] | ((d[1] & 2) != 0 ? 0xE000 : 0);
                     if (allowed.Contains(scan)) Set(scan.ToString(), (d[1] & 1) == 0, d[3]);
                 }
-                else if (type == 0 && d[2] != 0) // mouse: usButtonFlags at +4, usButtonData at +6
+                else if (type == 0) // mouse: usFlags +0, usButtonFlags +4, usButtonData +6, lLastX +12, lLastY +16
                 {
+                    if ((d[0] & 1) == 0) { moveX += *(int*)(buf + Header + 12); moveY += *(int*)(buf + Header + 16); } // relative only
                     int f = d[2], data = d[3];
                     if ((f & 0x01) != 0) Set("Mouse1", true, 1);
                     if ((f & 0x02) != 0) Set("Mouse1", false, 1);

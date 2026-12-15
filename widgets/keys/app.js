@@ -104,6 +104,12 @@ function jump() {
 const idOf = (cap) => KEYS.find((k) => k.cap === cap)?.id;
 const isDown = (id) => !!els.get(id)?.classList.contains("down");
 const CTRL = idOf("Ctrl"), MOVE = ["W", "A", "S", "D"].map(idOf);
+// Mouse movement nudges only the mouse drawing: a loose spring chases the (smoothed, capped)
+// mouse speed, so it overshoots and bounces back when the mouse stops.
+const mouseEl = document.getElementById("mouse");
+const MOUSE_CAP = 12; // px at scale 1
+const nudgeX = new Spring(170, 9), nudgeY = new Spring(170, 9);
+let lookY = 0, mouseDX = 0, mouseDY = 0, mouseVX = 0, mouseVY = 0;
 const duck = new Spring(220, 14); // 0 standing, about 0.22 ducked
 const lean = new Spring(160, 14); // degrees
 
@@ -134,16 +140,28 @@ function frame(now) {
   duck.target = ducked ? 0.22 * Math.min(AMP, 1.5) : 0;
   lean.target = ducked && MOVE.some(isDown) ? 2 * Math.min(AMP, 1.5) : 0;
   const d = duck.step(dt), sk = lean.step(dt);
+  const mcap = MOUSE_CAP * Math.min(AMP, 1.5);
+  mouseVX += (mouseDX / dt - mouseVX) * Math.min(dt * 12, 1);
+  mouseVY += (mouseDY / dt - mouseVY) * Math.min(dt * 12, 1);
+  mouseDX = mouseDY = 0;
+  nudgeX.target = clamp(mouseVX * 0.004, -1, 1) * mcap;
+  nudgeY.target = clamp(mouseVY * 0.004, -1, 1) * mcap * 0.6;
+  mouseEl.style.transform = `translate(${(nudgeX.step(dt) * scale).toFixed(2)}px, ${(nudgeY.step(dt) * scale).toFixed(2)}px)`;
   board.style.transform =
     `translateY(${y.toFixed(2)}px) perspective(${1000 * scale}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) ` +
-    `skewX(${sk.toFixed(2)}deg) scale(${(1 + b * 0.6 + d * 0.1).toFixed(4)}, ${(1 - b - d).toFixed(4)})`;
+    `skewX(${sk.toFixed(2)}deg) scale(${(1 + b * 0.6 + d * 0.35).toFixed(4)}, ${(1 - b - d).toFixed(4)})`;
   content.style.transform = `translate(${(ry * 0.35 * scale).toFixed(2)}px, ${(-rx * 0.35 * scale).toFixed(2)}px)`;
 
   // Where the board's top-right corner went, ignoring the small tilt; the star springs after it.
-  const sx = b * 0.6 + d * 0.1, sy = b + d;
+  const sx = b * 0.6 + d * 0.35, sy = b + d;
   starX.target = boardW / 2 * sx - boardH * Math.tan(sk * Math.PI / 180);
   starY.target = y / scale + boardH * sy;
   starSquash.target = ducked ? 0.16 * Math.min(AMP, 1.5) : 0;
+  board.classList.toggle("duck", ducked);
+  board.classList.toggle("air", jumpY > 0);
+  // Eyes rise while airborne.
+  lookY += ((jumpY > 0 ? -1.4 : 0) - lookY) * Math.min(dt * 14, 1);
+  starEl.style.setProperty("--ly", lookY.toFixed(2));
   const q = clamp(starSquash.step(dt), -0.2, 0.3);
   starEl.style.transform =
     `translate(${(starX.step(dt) * scale).toFixed(2)}px, ${(Math.max(starY.step(dt), -44) * scale).toFixed(2)}px) scale(${(1 + q * 0.6).toFixed(4)}, ${(1 - q).toFixed(4)})`;
@@ -197,6 +215,7 @@ function wheel(dir) {
 function handle(msg) {
   if (msg.k) set(msg.k, msg.down);
   if (msg.wheel) wheel(msg.wheel);
+  if (msg.m && AMP > 0 && params.get("mouse") !== "off") { mouseDX += msg.m[0]; mouseDY += msg.m[1]; active(); }
   if (msg.held) {
     for (const id of [...pressedAt.keys()]) if (!msg.held.includes(id)) set(id, false);
     for (const id of msg.held) set(id, true);

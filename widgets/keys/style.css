@@ -230,6 +230,13 @@ body.dreamy.no-mouse .star-host { top: -1.7rem; right: -1.2rem; width: 3.8rem; h
 .board.idle ~ .star-host .star .zz { display: inline; }
 .board.blink ~ .star-host .star .eyes, .board.squint ~ .star-host .star .eyes, .board.squint ~ .star-host .star .shut { display: none; }
 .board.blink:not(.squint) ~ .star-host .star .shut, .board.squint ~ .star-host .star .squint { display: inline; }
+/* eyes rise in the air (app.js sets --ly) */
+.star .eyes { transform: translate(0, calc(var(--ly, 0) * 1px)); }
+.star .smile, .star .oh { display: none; }
+.board.duck:not(.squint) ~ .star-host .star .eyes, .board.duck:not(.squint) ~ .star-host .star .mouth,
+.board.air:not(.squint):not(.duck) ~ .star-host .star .mouth { display: none; }
+.board.duck:not(.squint) ~ .star-host .star .shut, .board.duck:not(.squint) ~ .star-host .star .smile,
+.board.air:not(.squint):not(.duck) ~ .star-host .star .oh { display: inline; }
 .star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
 @keyframes zz {
   0%   { transform: translate(0, 0); opacity: 0; }
