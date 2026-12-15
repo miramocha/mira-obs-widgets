@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startNowPlaying, nowPlaying, nowPlayingArt } from "./lib/now-playing/index.js";
+import { inputStream } from "./lib/input.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777;
@@ -158,6 +159,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": a.type, "Cache-Control": "max-age=86400" });
     return res.end(a.bytes);
   }
+  if (path === "/api/keys") return inputStream(req, res); // live key state, Server-Sent Events
   if (path === "/") {
     res.writeHead(302, { Location: "/pc-stats/" });
     return res.end();

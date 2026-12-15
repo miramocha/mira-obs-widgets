@@ -1,0 +1,201 @@
+/* Key and mouse display, built on Open Props tokens. Theme colors match the other widgets. */
+
+:root {
+  --card-bg: color-mix(in oklab, var(--gray-12) 82%, transparent);
+  --card-stroke: color-mix(in oklab, var(--gray-0) 12%, transparent);
+  --cap: color-mix(in oklab, var(--gray-0) 9%, transparent);
+  --cap-edge: rgb(0 0 0 / 0.45);
+  --text: var(--gray-2);
+  --accent: var(--teal-4);
+  --on-accent: var(--gray-12);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; }
+body {
+  font-family: var(--font-mono);
+  color: var(--text);
+  padding: 2.5rem 2rem 1.25rem 1.25rem; /* room for the star and key glow */
+  overflow: hidden;
+}
+body.preview {
+  background: repeating-conic-gradient(var(--gray-8) 0 25%, var(--gray-9) 0 50%) 0 0 / 24px 24px;
+  min-height: 100vh;
+}
+
+.board {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: max-content;
+  padding: var(--size-3);
+  background: var(--card-bg);
+  border: var(--border-size-1) solid var(--card-stroke);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-3);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.25s var(--ease-3), transform 0.25s var(--ease-3);
+}
+.board.away { opacity: 0; transform: translateY(0.5rem) scale(0.97); }
+
+/* ---------- keys ---------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: 4.2rem repeat(5, 2.75rem);
+  grid-auto-rows: 2.75rem;
+  gap: 0.35rem;
+}
+.key, .btn {
+  --edge: 0.2rem; /* height of the keycap's lower lip; pressing flattens it */
+  position: relative;
+  background: var(--cap);
+  box-shadow: 0 var(--edge) 0 var(--cap-edge), inset 0 0 0 0.06rem var(--card-stroke);
+  /* Down is instant; only the way back up is animated. */
+  transition: transform 0.18s var(--ease-spring-2), background 0.2s var(--ease-3), box-shadow 0.2s var(--ease-3), color 0.2s var(--ease-3);
+}
+.key {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-7);
+}
+.key.wide { font-size: var(--font-size-0); }
+.key.down, .btn.down {
+  --edge: 0rem;
+  transform: translateY(0.18rem);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 var(--cap-edge), 0 0 0.9rem color-mix(in oklab, var(--accent) 75%, transparent);
+  transition-duration: 0s;
+}
+
+/* ---------- mouse ---------- */
+
+.mouse { position: relative; width: 6rem; height: 9.5rem; margin-inline-start: 0.5rem; }
+body.no-mouse .mouse { display: none; }
+.mouse > * { position: absolute; }
+.btn.left, .btn.right { top: 0; width: 2.9rem; height: 4rem; }
+.btn.left { left: 0; border-radius: 2.8rem 0.4rem 0.4rem 0.4rem; }
+.btn.right { right: 0; border-radius: 0.4rem 2.8rem 0.4rem 0.4rem; }
+.palm {
+  inset: 4.4rem 0 0;
+  border-radius: 0.4rem 0.4rem 3rem 3rem;
+  background: var(--cap);
+  box-shadow: inset 0 0 0 0.06rem var(--card-stroke);
+}
+.btn.wheel {
+  --edge: 0rem;
+  top: 1rem;
+  left: calc(50% - 0.5rem);
+  z-index: 1;
+  width: 1rem;
+  height: 2.1rem;
+  border-radius: var(--radius-round);
+  background: var(--wheel, var(--gray-8));
+  overflow: hidden;
+}
+.btn.wheel.down { background: var(--accent); }
+.wheel i {
+  position: absolute;
+  inset: 35% 25%;
+  border-radius: inherit;
+  background: var(--text);
+  opacity: 0.6;
+}
+.wheel.up i { animation: wheel-up 0.22s var(--ease-out-2); }
+.wheel.dn i { animation: wheel-dn 0.22s var(--ease-out-2); }
+@keyframes wheel-up { 40% { transform: translateY(-0.6rem); background: var(--accent); opacity: 1; } }
+@keyframes wheel-dn { 40% { transform: translateY(0.6rem); background: var(--accent); opacity: 1; } }
+.btn.side { left: -0.5rem; width: 0.8rem; height: 1.5rem; border-radius: 0.4rem 0.15rem 0.15rem 0.4rem; z-index: 1; background: var(--wheel, var(--gray-8)); }
+.btn.side.down { background: var(--accent); }
+.btn.side.fwd { top: 3.5rem; }
+.btn.side.back { top: 5.25rem; }
+
+/* ---------- themes ---------- */
+
+body.pastel {
+  --text: var(--gray-8);
+  --card-stroke: rgb(255 255 255 / 0.7);
+  --cap: rgb(255 255 255 / 0.65);
+  --cap-edge: color-mix(in oklab, var(--teal-7) 30%, transparent);
+  --wheel: var(--teal-2);
+  --accent: var(--teal-6);
+  --on-accent: white;
+}
+body.pastel .board { background: linear-gradient(135deg, var(--teal-1), var(--blue-1)); backdrop-filter: none; }
+
+body.ember {
+  --card-bg: color-mix(in oklab, color-mix(in oklab, var(--gray-12) 88%, var(--orange-11)) 88%, transparent);
+  --card-stroke: color-mix(in oklab, var(--orange-5) 18%, transparent);
+  --accent: var(--orange-6);
+}
+
+body.dreamy {
+  font-family: var(--font-body);
+  --text: #6b4a86;
+  --card-stroke: rgb(255 255 255 / 0.9);
+  --cap: rgb(255 255 255 / 0.8);
+  --cap-edge: rgb(190 150 220 / 0.45);
+  --wheel: #e3d3f6;
+  --accent: #e5557f;
+  --on-accent: white;
+}
+body.dreamy .board {
+  background:
+    linear-gradient(118deg, transparent 62%, rgb(186 226 247 / 0.6) 62% 68%, transparent 68% 70%, rgb(255 205 225 / 0.6) 70% 75%, rgb(255 234 165 / 0.7) 75% 78%, rgb(214 198 246 / 0.6) 78% 81%, transparent 81%),
+    linear-gradient(160deg, #fffafd, #f1e4fb);
+  border: var(--border-size-2) solid rgb(255 255 255 / 0.9);
+  border-radius: var(--radius-4);
+  box-shadow: 0 0.4rem 1.2rem rgb(214 130 200 / 0.35), inset 0 0 0.6rem rgb(255 255 255 / 0.8);
+  backdrop-filter: none;
+}
+
+/* ---------- dreamy extras: star and press sparkles ---------- */
+
+.star { display: none; }
+body.dreamy .star {
+  display: block;
+  position: absolute;
+  top: -1.7rem;
+  right: -1.2rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
+  transform: rotate(14deg);
+  animation: twinkle 2.8s var(--ease-in-out-2) infinite;
+}
+@keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
+.star .body { fill: #ffd66e; }
+.star .face, .star .zz, .star .shut, .star .squint { display: none; }
+.board:not(.idle) .star .f-awake,
+.board.idle .star .f-sleep,
+.board.idle .star .zz { display: inline; }
+.board.blink .star .eyes, .board.squint .star .eyes, .board.squint .star .shut { display: none; }
+.board.blink:not(.squint) .star .shut, .board.squint .star .squint { display: inline; }
+.star .zz { transform-box: fill-box; animation: zz 3s ease-out infinite; }
+@keyframes zz {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(8px, -14px); opacity: 0; }
+}
+
+.spark {
+  position: absolute;
+  z-index: 2;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--c);
+  pointer-events: none;
+  animation: spark 0.5s var(--ease-out-3) forwards;
+}
+@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .key, .btn, .board { transition: none; }
+  .star, .star .zz, .wheel i { animation: none !important; }
+}

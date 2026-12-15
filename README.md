@@ -108,6 +108,22 @@ On Linux, the server reads MPRIS through `playerctl`. Install that package (`sud
 
 Player names the filter understands include `spotify`, `chrome`, `edge`, `firefox`, `opera`, `brave`, `vivaldi`, `browser`, `media-player`, `vlc`, `mpv`, and `other`.
 
+## Keys
+
+`http://localhost:4777/keys/`
+
+Shows keyboard keys and mouse buttons as you press them. Windows only for now. Build the input helper once, with the .NET 9 SDK:
+
+```
+dotnet build helpers/input-state -c Release
+```
+
+Options: `?theme=pastel|ember|dreamy`, `?scale=`, `?mouse=off`, `?demo=1`, `?preview=1`. OBS size at scale 1: 550 x 350, or 410 x 350 with `?mouse=off`.
+
+**Press Ctrl+Alt+K before typing anything private.** It pauses input and hides the board; press it again to resume. While running, the board also shows its keys when you type in chat or a password field.
+
+The helper listens through Windows Raw Input, without hooks or injection, and only while a keys page is open. It reports only the keys in `widgets/keys/layout.js` and saves nothing. If a game runs as administrator, run the server as administrator too.
+
 ## Files
 
 | Path | Role |
@@ -117,6 +133,8 @@ Player names the filter understands include `spotify`, `chrome`, `edge`, `firefo
 | `lib/now-playing/` | Merges Windows media sessions and Linux MPRIS |
 | `helpers/cpu-sensors/` | Windows CPU JSON on port 4778 |
 | `helpers/media-session/` | Windows media sessions, one JSON line per second on stdout |
+| `helpers/input-state/` | Windows keys and mouse buttons, one JSON line per change on stdout |
+| `lib/input.js` | Runs the input helper and streams it on `/api/keys` |
 
 Each widget’s `index.html` lists the same query options in a comment at the top.
 
