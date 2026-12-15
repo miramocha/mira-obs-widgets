@@ -16,12 +16,16 @@
     ?mouse=off        keyboard only
     ?theme=dreamy     white/lavender (default: dark glass); ?theme=pastel, ?theme=ember
     ?scale=1.5        size multiplier, 0.5 to 4 (default 1)
+    ?motion=big       stronger bounce; ?motion=off keeps everything still
     ?demo=1           plays fake input, no helper needed
     ?preview=1        dark checkered backdrop for checking the look outside OBS
 
-  OBS source size at scale 1: 550 x 350 (with ?mouse=off: 410 x 350).
+  OBS source size at scale 1: 570 x 370, dreamy 600 x 420 (with ?mouse=off, any theme: 430 x 370).
 -->
 <main class="board" id="board">
+  <div class="ring-wrap" aria-hidden="true"><div class="ring"></div></div>
+  <div class="sheen" aria-hidden="true"></div>
+  <div class="content" id="content">
   <div class="keys" id="keys"></div>
   <div class="mouse" id="mouse" aria-hidden="true">
     <div class="btn left" data-k="Mouse1"></div>
@@ -30,6 +34,7 @@
     <div class="btn side fwd" data-k="Mouse5"></div>
     <div class="btn side back" data-k="Mouse4"></div>
     <div class="palm"></div>
+  </div>
   </div>
   <!-- Star sticker (dreamy theme only): blinks, squeezes >< during fast input, sleeps when idle. -->
   <svg class="star" viewBox="11.61 8.61 76.78 76.78" aria-hidden="true">

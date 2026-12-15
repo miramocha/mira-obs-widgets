@@ -118,7 +118,7 @@ Shows keyboard keys and mouse buttons as you press them. Windows only for now. B
 dotnet build helpers/input-state -c Release
 ```
 
-Options: `?theme=pastel|ember|dreamy`, `?scale=`, `?mouse=off`, `?demo=1`, `?preview=1`. OBS size at scale 1: 550 x 350, or 410 x 350 with `?mouse=off`.
+Options: `?theme=pastel|ember|dreamy`, `?scale=`, `?mouse=off`, `?motion=big|off`, `?demo=1`, `?preview=1`. OBS size at scale 1: 570 x 370, 600 x 420 for dreamy, or 430 x 370 for any theme with `?mouse=off`.
 
 **Press Ctrl+Alt+K before typing anything private.** It pauses input and hides the board; press it again to resume. While running, the board also shows its keys when you type in chat or a password field.
 

@@ -12,8 +12,11 @@ if (params.get("mouse") === "off") document.body.classList.add("no-mouse");
 const MIN_PRESS_MS = 80;      // quick taps stay lit at least this long
 const IDLE_MS = 20000;        // the star falls asleep after this
 const board = document.getElementById("board");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const sparkly = theme === "dreamy" && !reduced;
+// Motion strength, same option as pc-stats: ?motion=off | (default) | big
+const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : (params.get("motion") || "on").toLowerCase();
+const AMP = motion === "off" ? 0 : motion === "big" ? 2.2 : 1;
+document.body.classList.toggle("motion-off", AMP === 0);
+const sparkly = theme === "dreamy" && AMP > 0;
 
 const els = new Map(); // id -> element
 for (const k of KEYS) {
@@ -36,23 +39,83 @@ function active() {
   board.classList.remove("idle");
 }
 
-// The key springs back; CSS .pop does the stretch and wobble.
-function release(el) {
-  el.classList.remove("down");
-  el.classList.add("pop");
-}
-for (const el of els.values()) el.addEventListener("animationend", (e) => { if (e.animationName === "pop") el.classList.remove("pop"); });
+// ---------- motion: the same springs, bob and tilt as the pc-stats cards ----------
 
-// The whole board dips a little with each press.
-let dip = null;
-function bounce() {
-  if (reduced) return;
-  dip?.cancel();
-  dip = board.animate(
-    { scale: ["1 1", "1.006 0.982", "0.997 1.008", "1 1"], easing: "ease-out" },
-    { duration: 260 },
-  );
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+// Damped spring: k = stiffness, d = damping. Low damping overshoots (bouncy).
+class Spring {
+  constructor(k, d) { this.k = k; this.d = d; this.x = 0; this.v = 0; this.target = 0; }
+  step(dt) {
+    this.v += (-this.k * (this.x - this.target) - this.d * this.v) * dt;
+    this.x += this.v * dt;
+    return this.x;
+  }
 }
+
+const content = document.getElementById("content");
+const body = new Spring(220, 9); // whole-board squash
+const springs = new Map();       // element -> its squash spring: + = flat, - = stretched
+for (const el of els.values()) {
+  const s = new Spring(300, 12);
+  s.give = el.matches(".key:not(.wide)") ? 1 : 0.7; // wide keys and mouse parts move less
+  springs.set(el, s);
+}
+
+function press(el) {
+  const s = springs.get(el);
+  el.classList.add("down");
+  s.target = 0.08 * AMP;             // held keys stay a little flat
+  s.v += 6 * AMP;
+  body.v += 0.9 * AMP;
+}
+function release(el) {
+  const s = springs.get(el);
+  el.classList.remove("down");
+  s.target = 0;
+  s.v -= 6.5 * AMP;                    // springs up past its full height, then wobbles
+}
+
+let last = performance.now(), phase = 0, angle = 0;
+let energy = 0; // 0..1 from presses per second; does what CPU/GPU load does on the cards
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 1 / 30);
+  last = now;
+  const t = now / 1000, px = AMP * scale;
+  energy += (Math.min(recent.length / 8, 1) - energy) * Math.min(dt * 3, 1);
+
+  // Slow drift when idle, quick hops during fast input, with a landing squash.
+  const prev = phase;
+  phase += dt * (0.35 + 1.4 * energy);
+  if (energy > 0.3 && Math.floor(phase) !== Math.floor(prev)) body.v += 0.3 * energy * AMP;
+  const y = (Math.sin(phase * Math.PI * 2) * 2 * (1 - energy) - Math.abs(Math.sin(phase * Math.PI)) * 5 * energy) * px;
+
+  // Gentler tilt than the cards: the board is twice as wide, and keys must stay readable.
+  const tilt = Math.min(AMP, 1.5);
+  const ry = Math.sin(t * 0.37) * 4 * tilt, rx = Math.sin(t * 0.29 + 1) * 2.5 * tilt;
+  const b = clamp(body.step(dt), -0.14, 0.14);
+  board.style.transform =
+    `translateY(${y.toFixed(2)}px) perspective(${1000 * scale}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) ` +
+    `scale(${(1 + b * 0.6).toFixed(4)}, ${(1 - b).toFixed(4)})`;
+  content.style.transform = `translate(${(ry * 0.35 * scale).toFixed(2)}px, ${(-rx * 0.35 * scale).toFixed(2)}px)`;
+
+  for (const [el, s] of springs) {
+    if (!s.target && Math.abs(s.x) < 0.0005 && Math.abs(s.v) < 0.005) {
+      if (s.x) { s.x = s.v = 0; el.style.transform = ""; }
+      continue;
+    }
+    const q = clamp(s.step(dt), -0.42, 0.42) * s.give;
+    el.style.transform = `translateY(${(q * 1.8 * 16 * scale).toFixed(2)}px) scale(${(1 + q * 0.5).toFixed(4)}, ${(1 - q).toFixed(4)})`;
+  }
+
+  angle = (angle + dt * (40 + 500 * energy)) % 360;
+  board.style.setProperty("--angle", `${angle.toFixed(1)}deg`);
+  board.style.setProperty("--glow", (0.3 + 0.7 * energy).toFixed(3));
+  requestAnimationFrame(frame);
+}
+if (AMP > 0) requestAnimationFrame(frame);
+
+// ---------- presses ----------
 
 function set(id, down) {
   const el = els.get(id);
@@ -61,9 +124,7 @@ function set(id, down) {
     if (pressedAt.has(id)) return;
     clearTimeout(releases.get(id));
     pressedAt.set(id, performance.now());
-    el.classList.remove("pop");
-    el.classList.add("down");
-    bounce();
+    press(el);
     recent.push(performance.now());
     active();
     if (sparkly) burst(el);

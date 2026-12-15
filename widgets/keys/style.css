@@ -8,6 +8,7 @@
   --text: var(--gray-2);
   --accent: var(--teal-4);
   --on-accent: var(--gray-12);
+  --sheen: rgb(255 255 255 / 0.22);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -15,7 +16,7 @@ html, body { background: transparent; }
 body {
   font-family: var(--font-mono);
   color: var(--text);
-  padding: 2.5rem 2rem 1.25rem 1.25rem; /* room for the star and key glow */
+  padding: 3rem 2.25rem 1.75rem 1.75rem; /* room for the star, bob, tilt and glow */
   overflow: hidden;
 }
 body.preview {
@@ -26,9 +27,6 @@ body.preview {
 .board {
   position: relative;
   transform-origin: 50% 100%;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
   width: max-content;
   padding: var(--size-3);
   background: var(--card-bg);
@@ -36,9 +34,45 @@ body.preview {
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-3);
   backdrop-filter: blur(6px);
-  transition: opacity 0.25s var(--ease-3), transform 0.25s var(--ease-3);
+  transition: opacity 0.25s var(--ease-3);
+  will-change: transform; /* app.js drives it with springs, like the pc-stats cards */
 }
-.board.away { opacity: 0; transform: translateY(0.5rem) scale(0.97); }
+.board.away { opacity: 0; }
+
+/* Glow ring and light sweep, same as pc-stats (--angle and --glow from app.js). */
+.ring-wrap {
+  position: absolute;
+  inset: calc(var(--border-size-1) * -1);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glow, 0.3);
+  filter: drop-shadow(0 0 0.3rem var(--accent)) drop-shadow(0 0 0.8rem var(--accent));
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.125rem;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0deg 200deg, var(--accent) 290deg, white 330deg, var(--accent) 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.sheen::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, var(--sheen) 45%, color-mix(in oklab, var(--sheen), white 30%) 50%, var(--sheen) 55%, transparent);
+  transform: skewX(-18deg);
+  animation: sheen 7s var(--ease-in-out-3) infinite;
+}
+@keyframes sheen { 0% { left: -60%; } 22%, 100% { left: 130%; } }
+
+.content { position: relative; display: flex; align-items: center; gap: 1.25rem; }
 
 /* ---------- keys ---------- */
 
@@ -67,29 +101,15 @@ body.preview {
 .key.wide { font-size: var(--font-size-0); }
 .key.down, .btn.down {
   --edge: 0rem;
-  transform: translateY(0.18rem) scale(1.04, 0.92);
-  animation: squash 0.14s var(--ease-out-3);
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: 0 0 0 var(--cap-edge), 0 0 0.9rem color-mix(in oklab, var(--accent) 75%, transparent);
   transition-duration: 0s;
 }
 
-/* Squash on press, held slightly flat; on release it stretches up and wobbles to rest (app.js adds .pop).
-   --give scales the effect, so wide keys and mouse parts don't stretch too far. */
-@keyframes squash {
-  0%  { transform: none; }
-  50% { transform: translateY(0.2rem) scale(calc(1 + 0.14 * var(--give, 1)), calc(1 - 0.28 * var(--give, 1))); }
-}
-.pop { animation: pop 0.42s ease-out; }
-@keyframes pop {
-  0%   { transform: translateY(0.18rem) scale(1.04, 0.92); }
-  28%  { transform: translateY(-0.12rem) scale(calc(1 - 0.12 * var(--give, 1)), calc(1 + 0.22 * var(--give, 1))); }
-  52%  { transform: scale(calc(1 + 0.07 * var(--give, 1)), calc(1 - 0.1 * var(--give, 1))); }
-  76%  { transform: scale(calc(1 - 0.03 * var(--give, 1)), calc(1 + 0.04 * var(--give, 1))); }
-  100% { transform: none; }
-}
-.key.wide, .btn { --give: 0.5; }
+/* Springs in app.js do the squash and stretch; with motion off a press just sits lower. */
+body.motion-off .key.down, body.motion-off .btn.down { transform: translateY(0.18rem); }
+body.motion-off .sheen::before, body.motion-off .star, body.motion-off .star .zz, body.motion-off .wheel i { animation: none !important; }
 
 /* ---------- mouse ---------- */
 
@@ -142,6 +162,7 @@ body.pastel {
   --cap-edge: color-mix(in oklab, var(--teal-7) 30%, transparent);
   --wheel: var(--teal-2);
   --accent: var(--teal-6);
+  --sheen: rgb(255 255 255 / 0.45);
   --on-accent: white;
 }
 body.pastel .board { background: linear-gradient(135deg, var(--teal-1), var(--blue-1)); backdrop-filter: none; }
@@ -160,6 +181,7 @@ body.dreamy {
   --cap-edge: rgb(190 150 220 / 0.45);
   --wheel: #e3d3f6;
   --accent: #e5557f;
+  --sheen: rgb(255 255 255 / 0.6);
   --on-accent: white;
 }
 body.dreamy .board {
@@ -178,15 +200,18 @@ body.dreamy .board {
 body.dreamy .star {
   display: block;
   position: absolute;
-  top: -1.7rem;
-  right: -1.2rem;
-  width: 3.8rem;
-  height: 3.8rem;
+  top: -3.9rem;
+  right: -2.6rem;
+  width: 7.6rem;
+  height: 7.6rem;
   overflow: visible;
   filter: drop-shadow(0 0 0.3rem rgb(255 214 110 / 0.7)) drop-shadow(0 0.1rem 0.15rem rgb(214 130 200 / 0.4));
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
 }
+body.dreamy:not(.no-mouse) { padding: 6rem 4rem 1.75rem 1.75rem; } /* room for the big star */
+/* Keyboard only: a smaller star, so it doesn't cover the 4 and 5 keys. */
+body.dreamy.no-mouse .star { top: -1.7rem; right: -1.2rem; width: 3.8rem; height: 3.8rem; }
 @keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
 .star .body { fill: #ffd66e; }
 .star .face, .star .zz, .star .shut, .star .squint { display: none; }
@@ -213,8 +238,3 @@ body.dreamy .star {
   animation: spark 0.5s var(--ease-out-3) forwards;
 }
 @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .key, .btn, .board { transition: none; }
-  .star, .star .zz, .wheel i, .key, .btn { animation: none !important; }
-}
