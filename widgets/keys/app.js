@@ -1,5 +1,5 @@
 // Lights keys from the /api/keys stream. See index.html for the query options.
-import { KEYS } from "./layout.js";
+import { LAYOUTS, layoutName } from "./layout.js";
 
 const params = new URLSearchParams(location.search);
 const scale = Math.min(4, Math.max(0.5, parseFloat(params.get("scale")) || 1));
@@ -7,6 +7,9 @@ document.documentElement.style.fontSize = `${16 * scale}px`;
 const theme = (params.get("theme") || "").toLowerCase();
 if (["pastel", "ember", "dreamy"].includes(theme)) document.body.classList.add(theme);
 if (params.get("preview")) document.body.classList.add("preview");
+const boardName = layoutName(params.get("keyboard"));
+const KEYS = LAYOUTS[boardName];
+const full = boardName !== "half"; // placed by x and y in key units, not on the half board's grid
 if (params.get("mouse") === "off") document.body.classList.add("no-mouse");
 
 const MIN_PRESS_MS = 80;      // quick taps stay lit at least this long
@@ -23,9 +26,17 @@ for (const k of KEYS) {
   const el = document.createElement("div");
   el.className = k.cap.length > 1 ? "key wide" : "key";
   el.textContent = k.cap;
-  el.style.gridArea = `${k.row} / ${k.col} / auto / span ${k.span}`;
+  if (full) {
+    el.style.cssText = `left:calc(${k.x} * var(--pitch));top:calc(${k.y} * var(--pitch));width:calc(${k.w} * var(--pitch) - var(--gap));height:calc(${k.h} * var(--pitch) - var(--gap))`;
+  } else el.style.gridArea = `${k.row} / ${k.col} / auto / span ${k.span}`;
   document.getElementById("keys").append(el);
   els.set(k.id, el);
+}
+if (full) {
+  const keysEl = document.getElementById("keys");
+  keysEl.classList.add("full");
+  keysEl.style.width = `calc(${Math.max(...KEYS.map((k) => k.x + k.w))} * var(--pitch) - var(--gap))`;
+  keysEl.style.height = `calc(${Math.max(...KEYS.map((k) => k.y + k.h))} * var(--pitch) - var(--gap))`;
 }
 for (const el of document.querySelectorAll("[data-k]")) els.set(el.dataset.k, el);
 
@@ -62,7 +73,11 @@ const starX = new Spring(240, 13), starY = new Spring(240, 13); // offset in px 
 const starSquash = new Spring(260, 9);                          // + = flat
 const later = (ms, fn) => setTimeout(fn, ms);                   // it reacts just after the board
 let boardW = 0, boardH = 0; // in px at scale 1
-const measure = () => { boardW = board.offsetWidth / scale; boardH = board.offsetHeight / scale; };
+const measure = () => {
+  boardW = board.offsetWidth / scale; boardH = board.offsetHeight / scale;
+  // The Ctrl squish widens the board by up to ~8% (half each side); wide boards need more room than the 28px padding.
+  document.body.style.setProperty("--xpad", `${Math.max(0, boardW * 0.08 - 28) / 16}rem`);
+};
 new ResizeObserver(measure).observe(board);
 
 const springs = new Map();       // element -> its squash spring: + = flat, - = stretched
@@ -103,7 +118,7 @@ function jump() {
 // it also leans back, like a slide.
 const idOf = (cap) => KEYS.find((k) => k.cap === cap)?.id;
 const isDown = (id) => !!els.get(id)?.classList.contains("down");
-const CTRL = idOf("Ctrl"), MOVE = ["W", "A", "S", "D"].map(idOf);
+const CTRLS = KEYS.filter((k) => k.cap === "Ctrl").map((k) => k.id), MOVE = ["W", "A", "S", "D"].map(idOf);
 // Mouse movement nudges only the mouse drawing: a loose spring chases the (smoothed, capped)
 // mouse speed, so it overshoots and bounces back when the mouse stops.
 const mouseEl = document.getElementById("mouse");
@@ -136,7 +151,7 @@ function frame(now) {
   const tilt = Math.min(AMP, 1.5);
   const ry = Math.sin(t * 0.37) * 4 * tilt, rx = Math.sin(t * 0.29 + 1) * 2.5 * tilt;
   const b = clamp(body.step(dt), -0.14, 0.14);
-  const ducked = isDown(CTRL);
+  const ducked = CTRLS.some(isDown);
   duck.target = ducked ? 0.22 * Math.min(AMP, 1.5) : 0;
   lean.target = ducked && MOVE.some(isDown) ? 2 * Math.min(AMP, 1.5) : 0;
   const d = duck.step(dt), sk = lean.step(dt);
@@ -268,7 +283,7 @@ if (params.get("demo")) {
     if (Math.random() < 0.1) wheel(Math.random() < 0.5 ? 1 : -1);
   }, 180);
 } else {
-  const stream = new EventSource("/api/keys"); // reconnects by itself
+  const stream = new EventSource(`/api/keys?keyboard=${boardName}`); // reconnects by itself
   stream.onmessage = (e) => handle(JSON.parse(e.data));
   stream.onerror = () => handle({ held: [] }); // never leave a key stuck
 }

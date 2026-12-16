@@ -16,7 +16,8 @@ html, body { background: transparent; }
 body {
   font-family: var(--font-mono);
   color: var(--text);
-  padding: 4.75rem 2.25rem 1.75rem 1.75rem; /* room for the star, jump, tilt and glow */
+  /* room for the star, jump, tilt and glow; --xpad (app.js) adds side room for the Ctrl squish on wide boards */
+  padding: 4.75rem calc(2.25rem + var(--xpad, 0rem)) 1.75rem calc(1.75rem + var(--xpad, 0rem));
   overflow: hidden;
 }
 body.preview {
@@ -84,6 +85,8 @@ body.preview {
   grid-auto-rows: 2.75rem;
   gap: 0.35rem;
 }
+.keys.full { --gap: 0.35rem; --pitch: calc(2.75rem + var(--gap)); position: relative; display: block; }
+.keys.full .key { position: absolute; }
 .key, .btn {
   --edge: 0.2rem; /* height of the keycap's lower lip; pressing flattens it */
   position: relative;
@@ -219,7 +222,7 @@ body.dreamy .star-host {
   transform: rotate(14deg);
   animation: twinkle 2.8s var(--ease-in-out-2) infinite;
 }
-body.dreamy:not(.no-mouse) { padding: 8.5rem 4rem 1.75rem 1.75rem; } /* room for the big star */
+body.dreamy:not(.no-mouse) { padding: 8.5rem calc(4rem + var(--xpad, 0rem)) 1.75rem calc(1.75rem + var(--xpad, 0rem)); } /* room for the big star */
 /* Keyboard only: a smaller star, so it doesn't cover the 4 and 5 keys. */
 body.dreamy.no-mouse .star-host { top: -1.7rem; right: -1.2rem; width: 3.8rem; height: 3.8rem; }
 @keyframes twinkle { 50% { transform: rotate(-6deg) scale(1.1); } }
