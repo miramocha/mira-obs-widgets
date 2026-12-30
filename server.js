@@ -9,6 +9,9 @@ import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startNowPlaying, nowPlaying, nowPlayingArt } from "./lib/now-playing/index.js";
 import { inputStream } from "./lib/input.js";
+import { cetimindStream } from "./lib/cetimind.js";
+import { overlayEdit, overlayStream } from "./lib/overlay.js";
+import { serveLive } from "./lib/live.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4777;
@@ -139,7 +142,7 @@ async function serveFile(res, file) {
   }
 }
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const path = decodeURIComponent(url.pathname);
 
@@ -159,7 +162,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": a.type, "Cache-Control": "max-age=86400" });
     return res.end(a.bytes);
   }
-  if (path === "/api/keys") return inputStream(req, res); // live key state, Server-Sent Events
+  if (path === "/api/overlay") return overlayEdit(req, res, url.searchParams);
   if (path === "/") {
     res.writeHead(302, { Location: "/pc-stats/" });
     return res.end();
@@ -179,7 +182,16 @@ createServer(async (req, res) => {
   const file = normalize(join(ROOT, "widgets", rel));
   if (!file.startsWith(join(ROOT, "widgets"))) return res.writeHead(403).end();
   return serveFile(res, file);
-}).listen(PORT, "127.0.0.1", () => {
+});
+
+// Live data, one WebSocket each.
+serveLive(server, {
+  "/api/keys": inputStream,
+  "/api/cetimind": cetimindStream,
+  "/api/overlay": overlayStream,
+});
+
+server.listen(PORT, "127.0.0.1", () => {
   console.log(`obs-widgets on http://localhost:${PORT}/pc-stats/`);
 });
 

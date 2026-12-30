@@ -1,5 +1,6 @@
 // Lights keys from the /api/keys stream. See index.html for the query options.
 import { LAYOUTS, layoutName } from "./layout.js";
+import { live } from "/shared/live.js";
 
 const params = new URLSearchParams(location.search);
 const scale = Math.min(4, Math.max(0.5, parseFloat(params.get("scale")) || 1));
@@ -283,7 +284,5 @@ if (params.get("demo")) {
     if (Math.random() < 0.1) wheel(Math.random() < 0.5 ? 1 : -1);
   }, 180);
 } else {
-  const stream = new EventSource(`/api/keys?keyboard=${boardName}`); // reconnects by itself
-  stream.onmessage = (e) => handle(JSON.parse(e.data));
-  stream.onerror = () => handle({ held: [] }); // never leave a key stuck
+  live(`/api/keys?keyboard=${boardName}`, handle, () => handle({ held: [] })); // a drop never leaves a key stuck
 }

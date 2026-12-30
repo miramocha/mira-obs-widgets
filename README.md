@@ -19,6 +19,20 @@ GPU readings need an NVIDIA card. Now playing works on Windows and Linux. CPU re
 
 Add `?preview=1` to see the page on a dark backdrop in a normal browser. Add `?demo=1` to drive it with fake readings.
 
+## Overlay: every widget in one source
+
+`http://localhost:4777/overlay/`
+
+One OBS source for all the widgets, sized to your canvas. To arrange it, open `http://localhost:4777/overlay/?edit=1` in a normal browser: add widgets, drag to move, drag the corner to resize, and untick one to hide it. OBS shows each change right away.
+
+Under **All widgets**, pick one theme and one motion strength for the whole layout, or type any other option, such as `unit=f`. A widget's own options win over these.
+
+The **Options** field takes the same options as the widget's own URL, joined with `&`, such as `theme=dreamy&tail=left`. The editor shows sample data. OBS always shows the real data.
+
+**Save as copy** makes another layout, for example one per scene. OBS shows it with `/overlay/?layout=<name>`. Without a name it shows `default`. Layouts are saved in `layouts.json`, or in the file `OVERLAY_FILE` names.
+
+The overlay is one flat layer in OBS, so a webcam or avatar can't go between two widgets. Every widget below also still works as a source of its own.
+
 ## PC stats
 
 `http://localhost:4777/pc-stats/`
@@ -103,7 +117,8 @@ On Linux, the server reads MPRIS through `playerctl`. Install that package (`sud
 | --- | --- | --- |
 | `app` | `spotify` | Comma-separated player names, or `all` |
 | `paused` | `hide` | The card hides 5 seconds after pause. `show` keeps it |
-| `theme` | `dark` | `dreamy` or `pastel` |
+| `theme` | `dark` | `dreamy`, `pastel`, or `ember` |
+| `motion` | `on` | `off` or `big` |
 | `scale` | `1` | Size multiplier, from 0.5 to 4 |
 
 Player names the filter understands include `spotify`, `chrome`, `edge`, `firefox`, `opera`, `brave`, `vivaldi`, `browser`, `media-player`, `vlc`, `mpv`, and `other`.
@@ -124,16 +139,44 @@ Options: `?theme=pastel|ember|dreamy`, `?scale=`, `?mouse=off`, `?keyboard=40|50
 
 The helper listens through Windows Raw Input, without hooks or injection, and only while a keys page is open. It reports only the keys in `widgets/keys/layout.js` (the half board, or the full board only while a `?keyboard=40|50|60|65|75|tkl|full` page is open) and saves nothing. If a game runs as administrator, run the server as administrator too.
 
+## Speech bubble
+
+`http://localhost:4777/speech-bubble/`
+
+Shows CetiMind's replies as a speech bubble: dots while it thinks, then the reply types out. The bubble leaves 6 seconds after MiraSpeak finishes the reply and a viewer has had time to read it, whichever is later. Longer replies stay longer. A reply over six lines scrolls. Set the OBS source to 640×360 at scale 1.
+
+CetiMind has to be running with its MCP server on. The widget server reads `http://127.0.0.1:56773`; set `CETIMIND_URL` to use another address. It reconnects by itself when CetiMind restarts.
+
+| Query | Default | Effect |
+| --- | --- | --- |
+| `theme` | `dark` | `pastel`, `ember`, or `dreamy` (with the star) |
+| `motion` | `on` | `off` or `big` |
+| `style` | bubble | `vn` is a visual novel text box: 1200 wide, three lines a page, with a marker when a page is full. Set the OBS source to 1296×260. `tail` and `grow` have no effect |
+| `tail` | `bottom-left` | `bottom-right`, `left`, `right`, or `none`. The bubble grows away from its tail |
+| `grow` | `tail` | `center` widens the bubble to both sides, with the tail in the middle. With `tail=none` it also grows up and down. No effect with `tail=left` or `right` |
+| `width` | `544` | Widest the bubble gets, in pixels at scale 1, from 200 to 1800. The OBS source has to be about 100 wider. The overlay editor widens the box by itself, unless you changed its size |
+| `name` | the character's name | `off` hides the tag. Any other value replaces the name |
+| `hold` | `6` | Seconds the bubble stays after that, from 0 to 120 |
+| `always` | `off` | `on` keeps the panel on screen, empty between replies. `text` keeps the last reply in it until the next one |
+| `speed` | `30` | Letters typed per second, from 5 to 200 |
+| `sensitive` | hidden | `show` also shows replies that CetiMind marks as sensitive |
+| `scale` | `1` | Size multiplier, from 0.5 to 4 |
+
+Every chat reply shows, typed or spoken, so hide the source for a private chat. Your own messages, tool results, and errors never reach the page.
+
 ## Files
 
 | Path | Role |
 | --- | --- |
-| `server.js` | Pages, `/api/stats`, and `/api/now-playing` |
+| `server.js` | Pages, `/api/stats`, `/api/now-playing`, and the live streams |
 | `widgets/<name>/` | One page, served at `/<name>/` |
 | `lib/now-playing/` | Merges Windows media sessions and Linux MPRIS |
 | `helpers/cpu-sensors/` | Windows CPU JSON on port 4778 |
 | `helpers/media-session/` | Windows media sessions, one JSON line per second on stdout |
 | `helpers/input-state/` | Windows keys and mouse buttons, one JSON line per change on stdout |
+| `lib/live.js` | WebSocket streams to the pages, for pages from this server only |
+| `lib/overlay.js` | Overlay layouts, on `/api/overlay` |
+| `lib/cetimind.js` | Follows CetiMind's chat events and streams the reply on `/api/cetimind` |
 | `lib/input.js` | Runs the input helper and streams it on `/api/keys` |
 
 Each widget’s `index.html` lists the same query options in a comment at the top.

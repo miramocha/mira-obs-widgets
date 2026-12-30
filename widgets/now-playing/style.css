@@ -179,6 +179,11 @@ body.pastel .np {
 }
 body.pastel .kicker { color: color-mix(in oklab, var(--accent), black 40%); }
 
+body.ember {
+  --card-bg: color-mix(in oklab, color-mix(in oklab, var(--gray-12) 88%, var(--orange-11)) 88%, transparent);
+  --card-stroke: color-mix(in oklab, var(--orange-5) 18%, transparent);
+}
+
 body.dreamy {
   font-family: var(--font-rounded-sans);
   --text: #6b4a86;
@@ -214,8 +219,8 @@ body.dreamy .float {
 }
 body.dreamy .float:has(.np.playing) { animation: drift 3.2s var(--ease-in-out-2) infinite; }
 @keyframes drift {
-  0%, 100% { transform: perspective(40rem) translateY(0) rotateX(2deg) rotateY(-4deg); }
-  50%      { transform: perspective(40rem) translateY(-0.3rem) rotateX(-2deg) rotateY(4deg); }
+  0%, 100% { transform: perspective(40rem) translateY(0) rotateX(calc(2deg * var(--amp, 1))) rotateY(calc(-4deg * var(--amp, 1))); }
+  50%      { transform: perspective(40rem) translateY(calc(-0.3rem * var(--amp, 1))) rotateX(calc(-2deg * var(--amp, 1))) rotateY(calc(4deg * var(--amp, 1))); }
 }
 
 /* Glass sheen: a soft light sweep every few seconds. */
@@ -321,7 +326,13 @@ body.dreamy .notes {
   60%  { transform: translate(calc(var(--dx) * 0.8), -2.6rem) rotate(calc(var(--rot) * -0.4)) scale(1); }
   100% { transform: translate(var(--dx), -3.8rem) rotate(var(--rot)) scale(0.8); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .np, .eq i, .title span, .float, .sheen::before, .art-wrap, .star, .star .zz { animation: none !important; }
-  .notes { display: none !important; }
-}
+/* ---------- ?motion=big | off ---------- */
+
+/* The dreamy card already drifts, so there it drifts further. The others get a bob while playing. */
+body.motion-big { --amp: 2.2; }
+body.motion-big:not(.dreamy) .float:has(.np.playing) { animation: bob 1.2s var(--ease-in-out-2) infinite alternate; }
+@keyframes bob { from { transform: rotate(-0.6deg); } to { transform: translateY(-0.4rem) rotate(0.6deg); } }
+
+body.motion-off :is(.np, .eq i, .title span, .float, .art-wrap, .star, .star .zz),
+body.motion-off .sheen::before { animation: none !important; }
+body.motion-off .notes { display: none !important; }

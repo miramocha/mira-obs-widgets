@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speech bubble</title>
+<link rel="stylesheet" href="/open-props/open-props.min.css">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  CetiMind's reply as a speech bubble. Data comes from /api/cetimind (lib/cetimind.js), which
+  follows CetiMind's /events. Dots while it thinks, then the reply types out. The bubble leaves
+  once the voice is over and there was time to read it. A longer reply stays longer.
+
+  Query options:
+    ?style=vn           a visual novel text box: wide, three lines a page, with a marker when a page is full.
+                        1200 wide unless ?width= says otherwise; ?tail= and ?grow= have no effect
+    ?theme=dreamy       white/lavender with the star (default: dark); ?theme=pastel, ?theme=ember
+    ?motion=big         stronger movement; ?motion=off keeps the bubble still
+    ?tail=bottom-left   where the tail points: bottom-left (default) | bottom-right | left | right | none
+    ?grow=center        widen to both sides from the middle of the source, with the tail in the middle;
+                        with ?tail=none also up and down. No effect with ?tail=left or right
+    ?width=544          widest the bubble gets, in pixels at scale 1, 200 to 1800. The source has to be
+                        about 100 wider
+    ?name=off           hide the name tag; any other value replaces the character's name
+    ?hold=6             seconds the bubble stays after the voice and the time it takes to read, 0 to 120
+    ?always=on          keep the panel on screen, empty between replies; ?always=text keeps the last
+                        reply in it until the next one
+    ?speed=30           typing speed in letters per second, 5 to 200
+    ?sensitive=show     also show replies CetiMind marks as sensitive (default: hidden)
+    ?scale=1.5          size multiplier, 0.5 to 4 (default 1)
+    ?demo=1             sample replies, without CetiMind; 2 to 4 starts at a later one
+    ?preview=1          dark checkered backdrop for checking the look outside OBS
+
+  OBS source size at scale 1: 640 x 360, or 1296 x 260 with ?style=vn. The bubble grows away from its tail.
+-->
+<main class="bubble" id="bubble" data-mouth="a" hidden>
+  <div class="name" id="name"></div>
+  <div class="view" id="view"><p class="text" id="text"></p></div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <svg class="tail" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 0C7 12 5 20 1 26C15 24 25 15 28 0"/></svg>
+  <div class="next" aria-hidden="true"></div>
+  <!-- Star sticker (dreamy theme only). Same star as now-playing. -->
+  <svg class="star" viewBox="11.61 8.61 76.78 76.78" aria-hidden="true">
+    <path fill="#ffd66e" d="M42.94 14.76Q50 7.32 57.06 14.76L66.81 26.86L81.33 32.4Q90.59 36.81 85.7 45.83L77.2 58.84L76.42 74.36Q75.09 84.53 65 82.66L50 78.6L35 82.66Q24.91 84.53 23.58 74.36L22.8 58.84L14.3 45.83Q9.41 36.81 18.67 32.4L33.19 26.86Z"/>
+    <g transform="translate(0 -5)" stroke="#2b1d2e" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="35.5" cy="55" rx="4.4" ry="2.3" fill="#f2899c" opacity=".85" stroke="none"/>
+      <ellipse cx="64.5" cy="55" rx="4.4" ry="2.3" fill="#f2899c" opacity=".85" stroke="none"/>
+      <g class="eyes" fill="#fff" stroke-width="1.7"><circle cx="41" cy="47.5" r="3"/><circle cx="59" cy="47.5" r="3"/></g>
+      <path class="shut" d="M38 48Q41 50 44 48M56 48Q59 50 62 48" fill="none" stroke-width="1.7"/>
+      <path class="rest" d="M46 53.6Q48 57 50 54.2Q52 57 54 53.6" fill="none" stroke-width="1.4"/>
+      <g fill="#f7a0ab" stroke-width="1.2">
+        <path class="m m-a" d="M45 53.5Q50 52.4 55 53.5Q55.9 61 50 61.5Q44.1 61 45 53.5Z"/>
+        <path class="m m-e" d="M44.4 54.4Q50 53.4 55.6 54.4Q55 58.4 50 58.7Q45 58.4 44.4 54.4Z"/>
+        <path class="m m-i" d="M45 55Q50 54.2 55 55Q54 57.3 50 57.5Q46 57.3 45 55Z"/>
+        <ellipse class="m m-o" cx="50" cy="56.6" rx="3" ry="3.7"/>
+        <ellipse class="m m-u" cx="50" cy="56.2" rx="1.9" ry="2.2"/>
+      </g>
+    </g>
+  </svg>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

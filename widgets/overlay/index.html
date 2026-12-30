@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlay</title>
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  Every widget in one OBS source. Each one is its own page in an iframe, placed on a 1920 x 1080
+  canvas that scales to the source. Layouts are saved by the server (lib/overlay.js), and a change
+  in the editor shows in OBS right away.
+
+  Query options:
+    ?layout=default   which saved layout to show
+    ?edit=1           the editor; open it in a normal browser
+
+  OBS source size: your canvas size.
+-->
+<div class="area" id="area"><div class="stage" id="stage"></div></div>
+
+<aside class="panel" id="panel" hidden>
+  <h1>Overlay</h1>
+
+  <section>
+    <label>Layout <select id="layouts"></select></label>
+    <div class="row">
+      <input id="copy-name" placeholder="new-layout" maxlength="32" aria-label="Name for a copy of this layout">
+      <button id="copy">Save as copy</button>
+    </div>
+    <label>OBS source URL <input id="url" readonly></label>
+  </section>
+
+  <section>
+    <h2>All widgets</h2>
+    <div class="grid">
+      <label>Theme
+        <select id="theme">
+          <option value="">Each widget's own</option>
+          <option value="dark">Dark</option>
+          <option value="pastel">Pastel</option>
+          <option value="ember">Ember</option>
+          <option value="dreamy">Dreamy</option>
+        </select>
+      </label>
+      <label>Motion
+        <select id="motion">
+          <option value="">Normal</option>
+          <option value="big">Big</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+    </div>
+    <label>Options for all <input id="shared" spellcheck="false" placeholder="unit=f&amp;hold=10"></label>
+    <p class="hint">A widget's own options win over these. The warning band has no themes or motion setting.</p>
+  </section>
+
+  <section>
+    <h2>Widgets</h2>
+    <ul id="list"></ul>
+    <div class="row">
+      <select id="kind" aria-label="Widget to add"></select>
+      <button id="add">Add</button>
+    </div>
+  </section>
+
+  <section id="selected" hidden>
+    <h2 id="selected-name"></h2>
+    <div class="grid">
+      <label>X <input id="x" type="number"></label>
+      <label>Y <input id="y" type="number"></label>
+      <label>Box width <input id="w" type="number" min="20"></label>
+      <label>Box height <input id="h" type="number" min="20"></label>
+      <label>Size % <input id="size" type="number" min="25" max="400"></label>
+    </div>
+    <label>Options <input id="options" spellcheck="false" placeholder="theme=dreamy&amp;tail=left"></label>
+    <p class="hint">Join several with &amp;. <span id="hint"></span></p>
+    <div class="row">
+      <button id="front">To front</button>
+      <button id="back">To back</button>
+      <button id="remove">Remove</button>
+    </div>
+  </section>
+
+  <section>
+    <label class="check"><input id="sample" type="checkbox" checked> Show sample data here</label>
+    <div class="row">
+      <button id="undo" disabled>Undo</button>
+      <button id="delete-layout">Delete layout</button>
+    </div>
+    <p class="hint">Drag to move, drag the corner to resize. Hold Alt to turn off snapping. Arrow keys move by 1, with Shift by 10.</p>
+    <p id="status" role="status"></p>
+  </section>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

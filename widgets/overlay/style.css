@@ -1,0 +1,88 @@
+/* Overlay page. In OBS only the widgets show; the panel, outlines, and backdrop are the editor's. */
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; }
+[hidden] { display: none !important; }
+
+.area { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.stage { position: relative; transform-origin: 0 0; }
+iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  background: transparent;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* ---------- editor ---------- */
+
+.edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  background: #15161b;
+  color: #eceef4;
+  font: 500 0.9rem/1.4 var(--font-body);
+}
+.edit .area { touch-action: none; user-select: none; }
+.edit .stage { background: repeating-conic-gradient(#2b2d36 0 25%, #23252d 0 50%) 0 0 / 48px 48px; }
+
+.boxes { position: absolute; inset: 0; z-index: 1000; }
+.box { position: absolute; outline: var(--px) dashed rgb(255 255 255 / 0.35); cursor: move; }
+.box span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: calc(1 * var(--px)) calc(6 * var(--px));
+  font-size: calc(11 * var(--px));
+  color: #fff;
+  background: rgb(0 0 0 / 0.6);
+}
+.box.off span::after { content: " (hidden)"; }
+.box.selected { outline: calc(2 * var(--px)) solid #8bd3ff; z-index: 1; }
+.box.selected span { color: #10131a; background: #8bd3ff; }
+.handle {
+  position: absolute;
+  right: calc(-7 * var(--px));
+  bottom: calc(-7 * var(--px));
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
+  background: #8bd3ff;
+  border: calc(2 * var(--px)) solid #10131a;
+  cursor: nwse-resize;
+}
+
+.panel { overflow-y: auto; padding: 1rem; background: #1d1f27; border-left: 1px solid #343743; }
+.panel h1 { font-size: 1.2rem; }
+.panel h2 { font-size: 1rem; }
+.panel section { display: grid; gap: 0.6rem; padding: 1rem 0; border-bottom: 1px solid #343743; }
+.panel section:last-child { border: 0; }
+.panel label { display: grid; gap: 0.2rem; color: #b6bac8; }
+.panel .check { display: flex; gap: 0.5rem; align-items: center; }
+.row { display: flex; gap: 0.5rem; }
+.row > input, .row > select { flex: 1; min-width: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.hint { font-size: 0.8rem; color: #9a9fb0; overflow-wrap: anywhere; }
+
+.panel input:not([type="checkbox"]), .panel select, .panel button {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  color: #eceef4;
+  background: #2a2d38;
+  border: 1px solid #454958;
+  border-radius: 0.4rem;
+}
+.panel button { cursor: pointer; }
+.panel .row button { width: auto; white-space: nowrap; }
+.panel button:hover:not(:disabled) { background: #363a48; }
+.panel button:disabled { opacity: 0.45; cursor: default; }
+.panel :focus-visible { outline: 2px solid #8bd3ff; outline-offset: 1px; }
+.panel input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: #8bd3ff; }
+
+#list { display: grid; gap: 0.3rem; padding: 0; list-style: none; }
+#list:empty::before { content: "No widgets yet. Add one below."; color: #9a9fb0; }
+#list li { display: flex; gap: 0.6rem; align-items: center; }
+#list button { text-align: left; }
+#list button[aria-pressed="true"] { border-color: #8bd3ff; }

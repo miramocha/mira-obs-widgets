@@ -10,7 +10,10 @@ const HIDE_AFTER_PAUSE_MS = 5000;
 const SCALE = Math.min(4, Math.max(0.5, parseFloat(params.get("scale")) || 1));
 document.documentElement.style.fontSize = `${16 * SCALE}px`;
 const theme = (params.get("theme") || "").toLowerCase();
-if (["pastel", "dreamy"].includes(theme)) document.body.classList.add(theme);
+if (["pastel", "ember", "dreamy"].includes(theme)) document.body.classList.add(theme);
+// Motion strength, same option as pc-stats: ?motion=off | (default) | big
+const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : (params.get("motion") || "on").toLowerCase();
+if (["off", "big"].includes(motion)) document.body.classList.add(`motion-${motion}`);
 if (params.get("preview")) document.body.classList.add("preview");
 
 const $ = (id) => document.getElementById(id);
@@ -103,7 +106,18 @@ function render(t) {
   if (showPaused || Date.now() - pausedSince < HIDE_AFTER_PAUSE_MS) show(); else hide();
 }
 
+// ?demo=1 plays a made-up track, for checking the look.
+const demoTrack = () => ({
+  id: "demo", title: "Demo song", artist: "Demo artist", album: "Demo album", appName: "Spotify", artUrl: null,
+  playing: true, durationMs: 200000, positionMs: performance.now() % 200000,
+});
+
 async function poll() {
+  if (params.get("demo")) {
+    track = demoTrack();
+    fetchedAt = performance.now();
+    return render(track);
+  }
   try {
     const res = await fetch(`/api/now-playing${apps ? `?app=${encodeURIComponent(apps)}` : ""}`, { cache: "no-store" });
     const data = await res.json();
@@ -133,8 +147,7 @@ function frame(now) {
 
 // ---------- dreamy theme: star blinks and rising music notes ----------
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (theme === "dreamy" && !reduced) {
+if (theme === "dreamy" && motion !== "off") {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   // Blink every 2.5-6 s, sometimes twice. CSS swaps to the closed eyes while .blink is on.
